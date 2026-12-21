@@ -568,6 +568,20 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
   #northstar .pisland{top:6px;height:15px}
   #northstar .phome{bottom:5px;height:3px}
 }
+/* the little Claude mascot that walks along the Claude Code skill */
+.clawd-track{flex:1;position:relative;align-self:stretch;min-width:40px;pointer-events:none}
+.clawd{position:absolute;left:0;bottom:-8px;width:30px;height:auto;overflow:visible;fill:#D97757;animation:clawd-walk 11s ease-in-out infinite}
+.clawd .cl-eyes{fill:#000;transform-box:fill-box;transform-origin:center;animation:clawd-blink 4.2s infinite}
+.clawd .cl-a{animation:clawd-step .32s steps(1) infinite}
+.clawd .cl-b{animation:clawd-step .32s steps(1) -.16s infinite}
+.sk:hover .clawd{animation:clawd-walk 11s ease-in-out infinite,clawd-hop .45s cubic-bezier(.3,1.6,.6,1) 2}
+.skills.wait .clawd{opacity:0}
+.clawd{transition:opacity .5s .6s}
+@keyframes clawd-walk{0%,6%{left:0}44%,56%{left:calc(100% - 30px)}94%,100%{left:0}}
+@keyframes clawd-step{0%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes clawd-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes clawd-hop{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@media (prefers-reduced-motion:reduce){.clawd,.clawd *{animation:none!important}}
 /* case study under a game */
 .cs{display:grid;gap:16px;margin-top:48px;padding-top:36px;border-top:1px solid rgba(255,255,255,.12)}
 .cs h3{font-size:clamp(1.4rem,2.6vw,1.9rem);letter-spacing:-.02em;line-height:1.15;margin-top:30px}
@@ -762,7 +776,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
           <div class="sk"><div class="sk-top"><span class="sk-n">UI and UX design</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:70%"></i></div></div>
           <div class="sk"><div class="sk-top"><span class="sk-n">Apps and 3D on the web</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:66%"></i></div></div>
           <p class="sk-h">Tools and Technologies</p>
-          <div class="sk sk-t"><span class="skico"><img src="assets/logos/claude.svg" alt="Claude logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Claude Code</span><span class="sk-l">Expert</span></div><div class="sk-bar"><i style="--v:95%"></i></div></div></div>
+          <div class="sk sk-t"><span class="skico"><img src="assets/logos/claude.svg" alt="Claude logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Claude Code</span><span class="clawd-track" aria-hidden="true"><svg class="clawd" viewBox="0 0 12 7" shape-rendering="crispEdges"><g class="cl-a"><rect x="2" y="5" width="1" height="2"/><rect x="7" y="5" width="1" height="2"/></g><g class="cl-b"><rect x="4" y="5" width="1" height="2"/><rect x="9" y="5" width="1" height="2"/></g><rect x="2" y="0" width="8" height="5"/><rect x="0" y="2" width="12" height="2"/><g class="cl-eyes"><rect x="4" y="1" width="1" height="2"/><rect x="7" y="1" width="1" height="2"/></g></svg></span><span class="sk-l">Expert</span></div><div class="sk-bar"><i style="--v:95%"></i></div></div></div>
           <div class="sk sk-t"><span class="skico" data-logo="cube"><img src="assets/logos/unity.png" alt="Unity logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Unity</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:85%"></i></div></div></div>
           <div class="sk sk-t"><span class="skico" data-logo="branch"><img src="assets/logos/git.png" alt="Git logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Git</span><span class="sk-l">Confident</span></div><div class="sk-bar"><i style="--v:70%"></i></div></div></div>
           <div class="sk sk-t"><span class="skico" data-logo="bone"><img src="assets/logos/maya.png" alt="Autodesk Maya logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Maya</span><span class="sk-l">Learning</span></div><div class="sk-bar"><i style="--v:35%"></i></div></div></div>
