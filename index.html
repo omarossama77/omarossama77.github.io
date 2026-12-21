@@ -590,7 +590,6 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .clawd .cl-board{fill:#ffd60a}.clawd .cl-stripe{fill:#ff453a}.clawd .cl-wave{fill:#0a84ff}.clawd .cl-foam{fill:#e8f4ff}
 .clawd.surf .cl-a,.clawd.surf .cl-b{animation:none}
 .clawd.surf .cl-a rect,.clawd.surf .cl-b rect{height:1.6px}
-.clawd.surf svg{transform:rotate(var(--lean,0deg));transform-origin:50% 100%}
 .clawd.surf.idle .cl-wave,.clawd.surf.idle .cl-foam{display:none}
 .clawd.ice .cl-ice{display:block}
 .clawd .cl-boot{fill:#d4d4cc}.clawd .cl-blade{fill:#a9a9a1}
@@ -1645,24 +1644,34 @@ function clawdMascot(c, home, gear) {
         x = clamp(x, s.l, s.r); y = s.y;
         c.classList.toggle("idle", resting);
         c.classList.toggle(gear, ice);
-        // the skater leans into the glide; the surfer rocks and bobs on the wave
-        const surfing = ice && gear === "surf" && !reduce;
-        c.style.setProperty("--lean", (surfing ? Math.sin(t / 240) * 7 - 3 : ice && !resting ? -9 : 0) + "deg");
-        if (surfing) y -= 1.5 + Math.sin(t / 240 + 1.2) * 1.5;
+        // the skater leans into the glide; the surfer stays level and simply rides forward
+        c.style.setProperty("--lean", (ice && gear === "ice" && !resting ? -9 : 0) + "deg");
         c.style.setProperty("--face", dir > 0 ? -1 : 1);
         if (ice && !resting && !document.hidden && t > nextShard) {
-          nextShard = t + 45;
-          for (let k = 0; k < 2; k++) {
+          nextShard = t + (gear === "surf" ? 30 : 45);
+          // ice chips fly off the skates; the surfer leaves spray and a foam wake that lies on the blue line itself
+          const surf = gear === "surf", back = x - dir * W() * (surf ? .62 : .34);
+          const bit = (w, h, color, x0, y0, x1, y1, ms) => {
             const d = document.createElement("i");
             d.className = "cl-shard";
-            const sz = 2 + Math.round(Math.random() * 2), px = x - dir * (W() * .34), py = y - 2;
-            d.style.width = d.style.height = sz + "px";
-            d.style.background = gear === "surf" ? (Math.random() < .5 ? "#64d2ff" : "#0a84ff") : Math.random() < .35 ? "#8fc4ff" : "#dff0ff";
+            d.style.width = w + "px"; d.style.height = h + "px"; d.style.background = color;
             document.body.appendChild(d);
-            const a = d.animate ? d.animate(
-              [{ transform: `translate(${px}px,${py}px)`, opacity: 1 }, { transform: `translate(${px - dir * (10 + Math.random() * 26)}px,${py - 3 - Math.random() * 15}px)`, opacity: 0 }],
-              { duration: 380 + Math.random() * 260, easing: "cubic-bezier(.2,.7,.4,1)" }) : null;
-            if (a) a.onfinish = () => d.remove(); else d.remove();
+            if (!d.animate) { d.remove(); return; }
+            d.animate([{ transform: `translate(${x0}px,${y0}px)`, opacity: 1 }, { transform: `translate(${x1}px,${y1}px)`, opacity: 0 }], { duration: ms, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => d.remove();
+          };
+          const rnd = Math.random;
+          if (surf) {
+            for (let k = 0; k < 3; k++) {
+              const sz = 2 + Math.round(rnd() * 2), x0 = back + (rnd() - .5) * 8;
+              bit(sz, sz, rnd() < .4 ? "#e8f4ff" : rnd() < .5 ? "#64d2ff" : "#0a84ff", x0, s.y - sz, x0 - dir * (12 + rnd() * 34), s.y - sz - 4 - rnd() * 22, 420 + rnd() * 320);
+            }
+            const fw = 6 + Math.round(rnd() * 10);
+            bit(fw, 2, rnd() < .5 ? "#e8f4ff" : "#9fd4ff", back - fw / 2, s.y - 2, back - fw / 2 - dir * (6 + rnd() * 10), s.y - 2, 700 + rnd() * 500);
+          } else {
+            for (let k = 0; k < 2; k++) {
+              const sz = 2 + Math.round(rnd() * 2);
+              bit(sz, sz, rnd() < .35 ? "#8fc4ff" : "#dff0ff", back, s.y - 2, back - dir * (10 + rnd() * 26), s.y - 5 - rnd() * 15, 380 + rnd() * 260);
+            }
           }
         }
         place(x, y); y = s.y;
