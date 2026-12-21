@@ -1,0 +1,1445 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Omar Ossama</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Omar Ossama is a game design student in Berlin. Games made in Unity, projects in progress and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   Omar Mohamed – portfolio (dark, Apple-style interface)
+   Layout idea: it behaves like a normal website, but every part looks like
+   Apple software: a glass navigation bar, App Store-style game rows,
+   "Today"-style project cards and iOS Settings-style grouped lists.
+   Colours live in :root. Change them there and the whole site follows.
+------------------------------------------------------------------- */
+
+:root {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card-hi: #2c2c2e;
+  --line: rgba(255, 255, 255, .12);
+  --fg: #f5f5f7;
+  --muted: #a1a1a6;
+  --blue: #0a84ff;
+  --link: #2997ff;
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --purple: #bf5af2;
+  --red: #ff453a;
+  --grey: #8e8e93;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 1.0625rem/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* paints the area under the phone's status bar so nothing scrolls into view there */
+body::before {
+  content: "";
+  position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: rgba(0, 0, 0, .86);
+  z-index: 30;
+}
+
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+img { max-width: 100%; }
+
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 6px; }
+
+.wrap {
+  width: 100%;
+  max-width: 1152px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.skip { position: absolute; left: 12px; top: -60px; background: var(--blue); color: #fff; padding: 10px 14px; border-radius: 10px; z-index: 50; }
+.skip:focus { top: 12px; }
+
+/* ---------- navigation bar ---------- */
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: rgba(0, 0, 0, .72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-in { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 10px; min-height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.brand img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #fff; }
+.links { display: flex; gap: 2px; margin-inline: auto; }
+.links a { text-decoration: none; color: var(--muted); font-size: .94rem; font-weight: 500; padding: 7px 14px; border-radius: 999px; transition: color .15s, background .15s; }
+.links a:hover { color: var(--fg); background: rgba(255, 255, 255, .08); }
+.links a[aria-current="true"] { color: var(--fg); background: rgba(255, 255, 255, .14); }
+.pill { background: var(--blue); color: #fff; text-decoration: none; font-weight: 600; font-size: .94rem; padding: 8px 18px; border-radius: 999px; transition: filter .15s; }
+.pill:hover { filter: brightness(1.12); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; }
+.hero::before {
+  content: ""; position: absolute; left: 50%; top: -40px; width: min(900px, 100%); height: 520px; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(10, 132, 255, .28), rgba(94, 92, 230, .12) 60%, transparent);
+  pointer-events: none;
+}
+.hero-in {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: clamp(28px, 6vw, 72px); align-items: center;
+  padding-block: clamp(44px, 9vw, 110px) clamp(40px, 6vw, 72px);
+}
+.badge { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+h1 { font-size: clamp(2.8rem, 8vw, 5.6rem); line-height: 1; letter-spacing: -.045em; font-weight: 700; margin: 22px 0 18px; text-wrap: balance; }
+.lead { font-size: clamp(1.1rem, 2.1vw, 1.4rem); color: var(--muted); max-width: 30em; line-height: 1.4; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.btn { display: inline-block; border: 0; font: inherit; font-weight: 600; font-size: 1rem; text-decoration: none; cursor: pointer; padding: 12px 24px; border-radius: 999px; transition: filter .15s, background .15s; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:hover { filter: brightness(1.12); }
+.btn-grey { background: var(--card-hi); color: var(--fg); }
+.btn-grey:hover { background: #3a3a3c; }
+
+.me { justify-self: center; width: min(100%, 300px); }
+.me img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 30px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgba(10, 132, 255, .28); }
+.me-cap { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--muted); font-size: .92rem; }
+
+/* ---------- sections ---------- */
+.sec { padding-block: clamp(48px, 8vw, 92px) 0; }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 28px; }
+h2 { font-size: clamp(1.9rem, 4.4vw, 3rem); letter-spacing: -.04em; font-weight: 700; line-height: 1.05; }
+.sec-sub { color: var(--muted); margin-top: 8px; max-width: 34em; }
+
+.seg { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--card); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 500; padding: 7px 18px; border-radius: 9px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--card-hi); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+
+/* ---------- games: App Store-style rows ---------- */
+.apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.app { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--card); border-radius: 22px; text-decoration: none; transition: background .2s, transform .2s; }
+.app:hover { background: var(--card-hi); transform: translateY(-2px); }
+.app-icon { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
+.app-text { min-width: 0; flex: 1; }
+.app-text h3 { font-size: 1.08rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.app-text p { color: var(--muted); font-size: .92rem; line-height: 1.35; margin-top: 3px; }
+.meta { display: block; color: var(--grey); font-size: .8rem; margin-top: 6px; }
+.get { flex: none; background: rgba(10, 132, 255, .18); color: var(--link); font-weight: 700; font-size: .92rem; padding: 6px 18px; border-radius: 999px; transition: background .2s, color .2s; }
+.app:hover .get { background: var(--blue); color: #fff; }
+
+/* ---------- projects: "Today"-style cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.pcard { background: var(--card); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; }
+.art { aspect-ratio: 4 / 3; position: relative; overflow: hidden; }
+.art svg, .art img { display: block; width: 100%; height: 100%; }
+.art img { object-fit: cover; }
+.art-week { background: linear-gradient(145deg, #5e5ce6, #bf5af2); display: flex; flex-direction: column; justify-content: center; padding: 0 8%; gap: 2px; }
+.art-week p { font-size: clamp(1.7rem, 3.2vw, 2.3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; color: #fff; }
+.art-week p:nth-child(2) { opacity: .72; }
+.art-week p:nth-child(3) { opacity: .48; }
+.pbody { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.status { align-self: flex-start; font-size: .78rem; font-weight: 600; padding: 3px 11px; border-radius: 999px; }
+.s-dev { background: rgba(255, 159, 10, .16); color: var(--orange); }
+.s-on { background: rgba(48, 209, 88, .16); color: var(--green); }
+.pbody h3 { font-size: 1.5rem; letter-spacing: -.03em; line-height: 1.15; }
+.pbody p { color: var(--muted); font-size: .98rem; line-height: 1.45; }
+.tags { list-style: none; margin: auto 0 0; padding: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tags li { font-size: .78rem; color: var(--muted); background: var(--card-hi); padding: 3px 10px; border-radius: 999px; }
+
+/* ---------- grouped lists: iOS Settings style ---------- */
+.split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 56px); align-items: start; }
+.split p { color: var(--muted); font-size: 1.12rem; line-height: 1.5; }
+.split p + p { margin-top: 14px; }
+.split p strong { color: var(--fg); font-weight: 600; }
+.group { background: var(--card); border-radius: 22px; overflow: hidden; }
+.group + .group { margin-top: 16px; }
+.row { display: flex; align-items: center; gap: 14px; padding: 13px 18px; min-height: 56px; }
+.row + .row { border-top: 1px solid var(--line); }
+.glyph { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: none; }
+.glyph svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.row-t { flex: 1; min-width: 0; font-weight: 500; }
+.group-label { color: var(--muted); font-size: .88rem; margin: 22px 0 8px 18px; }
+.group-label:first-child { margin-top: 0; }
+.row-v { color: var(--muted); text-align: right; font-size: .95rem; max-width: 58%; line-height: 1.35; }
+
+/* ---------- project sheet ---------- */
+.pcard.clickable { cursor: pointer; transition: background .2s, transform .2s; }
+.pcard.clickable:hover { background: var(--card-hi); transform: translateY(-3px); }
+.more { align-self: flex-start; margin-top: 8px; border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; color: var(--link); background: rgba(10, 132, 255, .18); padding: 7px 16px; border-radius: 999px; transition: background .2s, color .2s; }
+.pcard:hover .more, .more:hover { background: var(--blue); color: #fff; }
+
+dialog { padding: 0; border: 0; border-radius: 28px; background: var(--card); color: var(--fg); width: min(780px, calc(100% - 24px)); max-height: calc(100% - 32px); overflow: auto; overscroll-behavior: contain; box-shadow: 0 40px 120px rgba(0, 0, 0, .7), 0 0 0 1px var(--line); }
+dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.x { display: grid; place-items: center; position: sticky; top: 12px; z-index: 3; width: 34px; height: 34px; margin: 12px 12px -46px auto; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.sheet-art .art { aspect-ratio: 16 / 9; width: 100%; }
+.sheet-text { padding: 26px clamp(20px, 4vw, 34px) 34px; display: flex; flex-direction: column; gap: 14px; }
+.sheet-text h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+.sheet-text .lede { color: var(--muted); font-size: 1.08rem; line-height: 1.5; }
+.sheet-text .group { background: var(--card-hi); }
+.sheet-text .row + .row { border-top-color: rgba(255, 255, 255, .1); }
+.shots { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.shots { align-items: flex-start; }
+.shots figure { margin: 0; flex: 0 0 min(100%, 520px); scroll-snap-align: start; }
+.shots figure.tall { flex-basis: min(58%, 230px); }
+.shots figure.tall img { aspect-ratio: 9 / 19.5; }
+.shots figure.p34 { flex-basis: min(82%, 330px); }
+.shots figure.p34 img { aspect-ratio: 3 / 4; }
+.sheet-note { color: var(--grey); font-size: .88rem; margin-top: -4px; }
+.shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: var(--card-hi); }
+.shots figcaption { color: var(--muted); font-size: .88rem; margin-top: 8px; }
+
+/* ---------- contact ---------- */
+.contact { background: var(--card); border-radius: 30px; padding: clamp(32px, 6vw, 64px) clamp(18px, 4vw, 40px); text-align: center; }
+.icons { display: flex; justify-content: center; gap: 16px; margin-top: 26px; }
+.icon-btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--card-hi); color: var(--fg); transition: background .2s, transform .2s; }
+.icon-btn:hover { background: var(--blue); transform: translateY(-3px); }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.note { min-height: 1.5em; margin-top: 16px; color: var(--green); font-size: .95rem; overflow-wrap: anywhere; }
+
+.foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 56px 40px; color: var(--grey); font-size: .9rem; }
+
+/* ---------- tablet and phone ---------- */
+@media (max-width: 960px) {
+  .cards { grid-template-columns: 1fr; }
+  .pcard { flex-direction: row; }
+  .pcard .art { width: 44%; aspect-ratio: auto; min-height: 260px; flex: none; }
+  .split { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .links { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
+  .hero-in { grid-template-columns: 1fr; }
+  .me { width: 136px; justify-self: start; order: -1; }
+  .me img { border-radius: 26px; }
+  .me-cap { display: none; }
+  .apps { grid-template-columns: 1fr; }
+  .pcard { flex-direction: column; }
+  .pcard .art { width: 100%; aspect-ratio: 4 / 3; min-height: 0; }
+}
+@media (max-width: 420px) {
+  .app-icon { width: 72px; height: 72px; }
+  .get { padding: 6px 14px; }
+  .row-v { max-width: 52%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .app, .links a, .btn, .pill, .get, .pcard, .icon-btn, .more { transition: none; }
+  .app:hover, .pcard.clickable:hover, .icon-btn:hover { transform: none; }
+}
+
+/* language switch */
+.lang { display: flex; background: rgba(255,255,255,.1); border-radius: 999px; padding: 2px; }
+.lang button { font: inherit; font-size: .78rem; font-weight: 600; color: var(--muted); background: none; border: 0; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: rgba(255,255,255,.2); color: var(--fg); }
+@media (max-width: 760px) { .lang { margin-left: auto; } }
+[hidden] { display: none !important; }
+
+</style>
+<a class="skip" href="#games">Skip to games</a>
+
+<style>
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.hero{min-height:100svh;display:flex;align-items:flex-end;padding:0!important}
+.hero-vid{filter:saturate(1.12) contrast(1.04)}
+.hero-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 62%,rgba(0,0,0,.82) 88%,#000 100%)}
+.hero .hero-in{display:block!important;width:100%;padding-top:0!important;padding-bottom:clamp(28px,6vh,64px)!important}
+.hero .me,.hero .lead{display:none!important}
+.hero h1{font-size:clamp(2rem,5vw,3.6rem)!important;margin:.35rem 0 .9rem!important;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.hero .badge{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero .actions{margin-top:0!important}
+@media (prefers-reduced-motion:reduce){.hero-vid{display:none}.hero{background:#000 url(assets/reel-poster.jpg) center/cover}}
+</style>
+<style>
+/* playful + apple additions */
+.apps{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.gcard{--c:#0a84ff;position:relative;display:block;background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;cursor:pointer;outline:none;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .35s,border-color .35s}
+.gcard:hover,.gcard:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px) scale(1.025);border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 24px 60px -12px color-mix(in srgb,var(--c) 55%,transparent),0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.gmedia{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.gmedia img,.gmedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.gmedia video{opacity:0}
+.gcard.on .gmedia video{opacity:1}
+.gcard.on .gmedia img{transform:scale(1.06)}
+.gchip{position:absolute;left:12px;top:12px;padding:5px 11px;border-radius:99px;font:600 .72rem/1 var(--font);color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.gcard.on .gchip{opacity:0;transform:translateY(-6px)}
+.gbody{position:relative;padding:16px 18px 18px;display:grid;gap:4px}
+.gbody h3{font-size:1.12rem;letter-spacing:-.01em;padding-right:84px}
+.gbody p{color:var(--muted);font-size:.92rem;line-height:1.35}
+.gbody .meta{color:var(--muted);font-size:.8rem}
+.gbody .get{position:absolute;right:16px;top:16px;padding:6px 14px;border-radius:99px;font-weight:600;font-size:.85rem;background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .3s}
+.gcard:hover .get{transform:scale(1.1) rotate(-2deg);background:var(--c)}
+.hire-in{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:28px 0 0;padding:16px 20px;border-radius:26px;background:linear-gradient(120deg,rgba(48,209,88,.14),rgba(10,132,255,.14));border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.hdot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--green);animation:hp 2s infinite}
+@keyframes hp{0%{box-shadow:0 0 0 0 rgba(48,209,88,.6)}70%,100%{box-shadow:0 0 0 12px rgba(48,209,88,0)}}
+.htext{flex:1;min-width:220px;display:grid}
+.hmain{font-weight:600;font-size:1.05rem}.hsub{color:var(--muted)}
+.hact{display:flex;gap:10px;flex-wrap:wrap}
+#story{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(0,0,0,.95);color:var(--fg);overflow:auto}
+#story::backdrop{background:#000}
+#story .sin{max-width:1100px;margin:0 auto;padding:72px 22px 64px;animation:sp .6s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes sp{from{opacity:0;transform:translateY(30px) scale(.97)}}
+.svid{position:relative;aspect-ratio:16/9;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 30px 90px -20px color-mix(in srgb,var(--c) 70%,transparent),0 0 0 1px rgba(255,255,255,.1)}
+.svid video{width:100%;height:100%;object-fit:cover;display:block}
+.stext{display:grid;gap:14px;margin-top:26px}
+.skind{color:var(--c);font-weight:600;font-size:.9rem}
+#story h2{font-size:clamp(1.9rem,4.5vw,3rem);letter-spacing:-.02em;line-height:1.05}
+.slede{font-size:1.15rem;color:#d2d2d7;max-width:60ch}
+.sact{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+#story .sx,#story .sn{position:fixed;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s}
+#story .sx{top:16px;right:16px}
+#story .sx:hover,#story .sn:hover{transform:scale(1.12);background:rgba(255,255,255,.26)}
+#story .sprev{left:16px;top:50%}#story .snext{right:16px;top:50%}
+#story svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){#story .sprev,#story .snext{top:auto;bottom:16px}}
+.hero-vid{will-change:transform;transform-origin:50% 40%}
+.js-rv .rv{opacity:0;transform:translateY(28px) scale(.98);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.9,.3,1.2);transition-delay:var(--d,0s)}
+.js-rv .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js-rv .rv{opacity:1;transform:none;transition:none}.gcard,.gcard:hover{transition:none}}
+</style>
+<style>
+/* hero text smaller and lower so the video stays clear */
+.hero .hero-in{padding-bottom:clamp(12px,2.5vh,26px)!important}
+.hero h1{font-size:clamp(1.5rem,3vw,2.2rem)!important;margin:.25rem 0 .6rem!important}
+.hero .badge{transform:scale(.92);transform-origin:left center}
+.hero .btn{padding:8px 16px!important;font-size:.9rem!important}
+/* north star feature */
+#northstar .pcard{display:grid!important;grid-template-columns:1.35fr 1fr;gap:0;border-radius:30px;overflow:hidden;cursor:pointer;transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+#northstar .pcard:hover{transform:translateY(-6px);box-shadow:0 30px 80px -20px rgba(255,214,10,.35)}
+#northstar .art{position:relative;min-height:360px;height:100%;overflow:hidden}
+#northstar .art>img:not(.ns-extra){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ns-extra{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
+.ns-extra.show{opacity:1}
+#northstar .pbody{padding:34px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#northstar h3{font-size:clamp(1.8rem,3.4vw,2.6rem);letter-spacing:-.02em}
+#northstar .art .gchip{z-index:2}
+#northstar .pcard.on .gchip{opacity:0}
+@media(max-width:820px){#northstar .pcard{grid-template-columns:1fr!important}#northstar .art{min-height:240px}}
+/* glass tiles instead of settings lists */
+#studies .group,#about .group{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:0!important}
+#studies .row,#about .row{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start;gap:6px;padding:18px!important;min-height:112px;border:1px solid rgba(255,255,255,.14)!important;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+#studies .row:hover,#about .row:hover{transform:translateY(-5px) scale(1.03) rotate(-.4deg);border-color:rgba(255,255,255,.3)!important;box-shadow:0 18px 40px -14px rgba(10,132,255,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+#studies .row .glyph{margin:0 0 4px!important}
+#studies .row-t,#about .row-t{font-size:.74rem!important;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)!important;font-weight:600}
+#studies .row-v,#about .row-v{font-size:1.02rem!important;font-weight:600;color:var(--fg)!important;text-align:left!important;line-height:1.3;margin:0!important}
+#about .group-label{margin:26px 0 10px!important}
+/* game a week list */
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.wk-i{position:relative;display:block;aspect-ratio:16/9;border-radius:20px;overflow:hidden;text-decoration:none;color:#fff;border:1px solid var(--line);transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.wk-i:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 18px 40px -14px rgba(48,209,88,.45)}
+.wk-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wk-i::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.8))}
+.wk-i span{position:absolute;left:14px;bottom:12px;z-index:1;font-weight:600}
+.wk-i em{position:absolute;right:12px;top:12px;z-index:1;font-style:normal;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--green);color:#000}
+</style>
+<style>
+/* north star: half card + iPhone */
+.nsgrid{display:grid!important;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+#northstar .pcard{display:block!important;max-width:520px;border-radius:28px}
+#northstar .art{min-height:0!important;height:170px!important}
+#northstar .pbody{padding:22px 24px 26px!important;gap:10px}
+#northstar h3{font-size:clamp(1.5rem,2.4vw,1.9rem)!important}
+.phone{justify-self:center;position:relative;width:min(280px,72vw);aspect-ratio:9/19.5;border-radius:56px;padding:11px;background:linear-gradient(145deg,#4a4a50,#111114 38%,#34343a);box-shadow:inset 0 0 0 2px #5e5e65,0 0 0 1px #000,0 40px 80px -20px rgba(0,0,0,.85),0 0 80px -10px rgba(48,209,88,.28)}
+.phone .pb{position:absolute;width:4px;background:#2c2c30;border-radius:3px}
+.phone .pb1{left:-4px;top:15%;height:5%}.phone .pb2{left:-4px;top:23%;height:9%}.phone .pb3{left:-4px;top:34%;height:9%}.phone .pb4{right:-4px;top:27%;height:14%}
+.pscreen{position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;background:#00b140}
+.pscreen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.pisland{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:31%;height:26px;border-radius:99px;background:#000;z-index:3}
+.phome{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:34%;height:5px;border-radius:9px;background:rgba(255,255,255,.9);z-index:3}
+.pcap{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 24px;color:rgba(0,0,0,.55);font:600 .85rem/1.3 var(--font);z-index:0}
+@media(max-width:820px){.nsgrid{grid-template-columns:1fr!important}#northstar .pcard{max-width:none}}
+</style>
+<style>
+.phone{box-shadow:inset 0 0 0 2px #5e5e65,0 0 0 1px #000,0 30px 60px -24px rgba(0,0,0,.8)!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
+#northstar .pcard:hover{box-shadow:0 24px 50px -24px rgba(0,0,0,.7)!important}
+#northstar .pcard,#northstar .pcard:focus,#northstar .pcard:focus-visible{outline:none;-webkit-tap-highlight-color:transparent}
+.pscreen{background:#05060a!important}
+.pscreen .pv{transition:none!important;background:#05060a}
+.pscreen.live .pisland{display:none}
+.pcap{display:none!important}
+</style>
+<style>
+#livesite{margin-bottom:24px}
+#livesite .pcard{display:grid!important;grid-template-columns:1.45fr 1fr;align-items:center;border-radius:30px;overflow:hidden;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+#livesite .pcard:hover{transform:translateY(-6px);box-shadow:0 24px 50px -24px rgba(0,0,0,.7)}
+#livesite .art{position:relative;margin:22px;height:auto!important;min-height:0!important;aspect-ratio:auto!important;border-radius:16px;overflow:hidden;background:#0b0b0e;box-shadow:0 24px 60px -24px #000,0 0 0 1px rgba(255,255,255,.14)}
+.ls-bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:rgba(255,255,255,.08)}
+.ls-bar i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.ls-bar i:nth-child(2){background:#febc2e}.ls-bar i:nth-child(3){background:#28c840}
+.ls-bar b{margin-left:10px;flex:1;max-width:240px;height:18px;border-radius:9px;background:rgba(255,255,255,.08);font:500 .68rem/18px var(--font);color:var(--muted);text-align:center}
+.ls-view{position:relative;aspect-ratio:16/9;background:#000}
+.ls-view img,.ls-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#livesite .pbody{padding:22px 28px 26px 6px!important;display:flex;flex-direction:column;gap:10px}
+#livesite h3{font-size:clamp(1.6rem,2.6vw,2.1rem)!important;letter-spacing:-.02em}
+@media(max-width:820px){#livesite .pcard{grid-template-columns:1fr!important}#livesite .pbody{padding:0 22px 24px!important}}
+</style>
+<style>
+/* lighter effects = smoother touchpad scrolling */
+#studies .row,#about .row{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(145deg,rgba(62,62,68,.92),rgba(30,30,34,.92))!important}
+.hire-in{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(120deg,rgba(22,58,34,.95),rgba(14,38,68,.95))!important}
+.gchip,.hero .badge{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.55)!important}
+/* livesite always fills its column */
+#livesite .pcard{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;width:100%}
+#livesite .art{width:auto!important;min-width:0;justify-self:stretch;align-self:center}
+.ls-view{width:100%}
+@media(max-width:1000px){#livesite .pcard{grid-template-columns:minmax(0,1fr)!important}#livesite .pbody{padding:0 24px 26px!important}}
+</style>
+<style>
+#northstar .art{height:auto!important;aspect-ratio:16/9}
+.ns-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;z-index:1;background:#000}
+#northstar .pcard.on .ns-vid.ready{opacity:1}
+</style>
+<style>
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;margin:8px 0 40px}
+.prow .al-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:520px}
+.prow .al-icon{width:clamp(150px,20vw,240px);height:auto;aspect-ratio:1;border-radius:22.5%;margin-bottom:10px;box-shadow:0 0 0 1px rgba(255,255,255,.08);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.prow .al-soon{font-size:.9rem;color:var(--muted);margin-top:4px;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.14)}
+.prow .al-icon:hover{transform:scale(1.04) rotate(-2deg)}
+@media(max-width:820px){.prow .al-text{align-items:center;text-align:center;margin:0 auto}.prow .tags{justify-content:center}.prow .al-text>*{align-self:center!important}}
+.prow h3{font-size:clamp(1.6rem,2.6vw,2.1rem);letter-spacing:-.02em}
+.prow p{color:var(--muted)}
+.prow .al-vid{justify-self:center;width:min(340px,80vw);aspect-ratio:9/16;background:#000;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
+@media(max-width:820px){.prow{grid-template-columns:minmax(0,1fr)}.prow .al-vid{order:-1}}
+</style>
+<style>
+#projects-h{display:flex;align-items:center;gap:.35em}
+.hammer{display:inline-block;width:.9em;height:.9em}
+.hammer svg{width:100%;height:100%;overflow:visible}
+.hammer .hm{transform-origin:24px 42px;animation:hmr 1.6s cubic-bezier(.5,0,.3,1) infinite}
+.hammer .sp{opacity:0;animation:hsp 1.6s infinite}
+@keyframes hmr{0%,100%{transform:rotate(-38deg)}45%{transform:rotate(-38deg)}62%{transform:rotate(18deg)}70%{transform:rotate(10deg)}78%{transform:rotate(18deg)}}
+@keyframes hsp{0%,60%{opacity:0}63%{opacity:1}80%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hammer .hm,.hammer .sp{animation:none}}
+.prow{margin:8px 0 64px!important}
+.prow .al-icon{width:clamp(96px,11vw,150px)!important}
+#northstar.prow{padding:0}
+#northstar .phone{justify-self:center}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.facts span{font-size:.85rem;padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.14);color:var(--fg)}
+.skills{display:grid;gap:18px;align-content:center}
+.sk-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:.98rem}
+.sk-n{font-weight:600}.sk-l{color:var(--muted);font-size:.88rem}
+.sk-bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.sk-bar i{display:block;height:100%;width:var(--v);border-radius:inherit;background:linear-gradient(90deg,#0a84ff,#64d2ff);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.langs .sk-bar i{background:linear-gradient(90deg,#30d158,#a2f5b8)}
+.skills.wait .sk-bar i{width:0}
+.about-r .ab-h{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:34px 0 14px}
+.about-r .ab-h:first-child{margin-top:0}
+.vol{display:grid;gap:14px}
+.vol-i{display:flex;align-items:center;gap:14px}
+.vol-i b{display:block;font-size:1.02rem}.vol-i span{color:var(--muted);font-size:.9rem}
+.vol-logo{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:1rem;color:#fff;background:#1c1c1e;border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.vol-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid rgba(255,255,255,.12);display:grid;gap:16px}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:#3a3a3c;border:2px solid #000}
+.tl li.now::before{background:var(--green)}
+.tl b{display:block}.tl span{color:var(--muted);font-size:.92rem}
+.sheet-art video{width:100%;height:100%;object-fit:cover;display:block}
+</style>
+<style>
+/* hammer v2 */
+.hammer{display:inline-block;width:1em;height:1em;margin-left:.08em;vertical-align:middle}
+.hammer svg{width:100%;height:100%;overflow:visible}
+.hammer .plank{fill:#5a3d26}
+.hammer .hm,.hammer .nail,.hammer .sp{transform-box:view-box}
+.hammer .hm{transform-origin:10px 33.5px;animation:hm2 1.5s infinite}
+.hammer .nail{animation:nl2 1.5s infinite}
+.hammer .sp{stroke:#ffd60a;stroke-width:2.6;stroke-linecap:round;fill:none;transform-origin:45px 45px;opacity:0;animation:sp2 1.5s infinite}
+@keyframes hm2{0%{transform:rotate(-50deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}38%{transform:rotate(-64deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}50%{transform:rotate(0deg);animation-timing-function:ease-out}56%{transform:rotate(-9deg);animation-timing-function:ease-in}62%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.3,0,.3,1)}100%{transform:rotate(-50deg)}}
+@keyframes nl2{0%,49.9%{transform:translateY(0)}50%,96%{transform:translateY(3px)}100%{transform:translateY(0)}}
+@keyframes sp2{0%,49%{opacity:0;transform:scale(.3)}51%{opacity:1;transform:scale(.7)}66%{opacity:0;transform:scale(1.35)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hammer .hm,.hammer .nail,.hammer .sp{animation:none}}
+.vol-logo{background:#fff;padding:0}
+.vol-logo img{object-fit:cover;background:none}
+/* hover: everything reacts a little */
+.tags li,.facts span,.al-soon,.btn,.more,.icon-btn,.links a,.pill,.vol-i,.vol-logo,.tl li,.tl li::before,.sk,.sk-n,.sk-bar,.wk-i,.shots img{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .25s,border-color .25s,color .25s,opacity .25s}
+@media (hover:hover){
+.tags li:hover{transform:translateY(-2px);background:rgba(255,255,255,.18)}
+.facts span:hover,.al-soon:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.45)}
+.btn:hover,.more:hover,.pill:hover{transform:scale(1.05)}
+.btn:active,.more:active,.pill:active{transform:scale(.96)}
+.icon-btn:hover{transform:translateY(-3px) scale(1.08)}
+.sk{cursor:default}
+.sk:hover .sk-n{color:#64d2ff}
+.langs .sk:hover .sk-n{color:#a2f5b8}
+.sk:hover .sk-bar{transform:scaleY(1.7)}
+.vol-i:hover{transform:translateX(6px)}
+.vol-i:hover .vol-logo{transform:rotate(-5deg) scale(1.08)}
+.tl li:hover{transform:translateX(6px)}
+.tl li:hover::before{transform:scale(1.35);background:#64d2ff}
+.tl li.now:hover::before{background:var(--green)}
+.shots figure{overflow:hidden}
+.shots figure:hover img{transform:scale(1.04)}
+.prow .al-icon:hover{transform:scale(1.06) rotate(-3deg)}
+}
+</style>
+<style>
+.tcards{display:grid;gap:16px;align-content:start}
+.tcard{background:#1c1c1e;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:24px 24px 8px}
+.thead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.thead h3{font-size:1.25rem;letter-spacing:-.01em}
+.tic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#2c2c2e;border:1px solid rgba(255,255,255,.06);transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .25s}
+.tic svg{width:24px;height:24px;fill:none;stroke:#f5f5f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tic-h{width:40px;height:40px;border-radius:12px;background:rgba(212,168,90,.16);border-color:rgba(212,168,90,.35)}
+.tic-h svg{stroke:#d4a85a;width:22px;height:22px}
+.trow{display:flex;gap:16px;align-items:flex-start;padding:12px 10px;margin:0 -10px;border-radius:16px;transition:background-color .25s}
+.tbody{flex:1;min-width:0;display:grid;gap:3px}
+.tbody .tname{font-size:1.05rem;font-weight:600}
+.tdesc{color:var(--muted);font-size:.9rem}
+.tmeter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.pips{display:flex;gap:6px}
+.pips i{width:34px;height:6px;border-radius:9px;background:#2c2c2e;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.pips i.on{background:#d4a85a;animation:pipin .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d)}
+.tcard.wait .pips i.on{animation:none;background:#2c2c2e}
+@keyframes pipin{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.tlev{font:500 .85rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+@media (hover:hover){
+.trow:hover{background:rgba(255,255,255,.04)}
+.trow:hover .tic{transform:scale(1.08) rotate(-4deg);background:#3a3a3c}
+.trow:hover .pips i.on{transform:scaleY(1.5)}
+.trow:hover .tlev{color:#d4a85a}
+}
+@media(max-width:480px){.pips i{width:24px}}
+</style>
+<style>
+.sk-h{color:var(--muted);font-size:.8rem!important;line-height:1.2!important;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 -4px}
+.sk-h~.sk-h{margin-top:16px}
+.sk-t{display:flex;align-items:center;gap:14px}
+.sk-main{flex:1;min-width:0}
+.skico{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#1c1c1e;border:1px solid rgba(255,255,255,.1);overflow:hidden;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.skico svg{width:21px;height:21px;fill:none;stroke:#f5f5f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.skico img{width:64%;height:64%;object-fit:contain}
+@media (hover:hover){.sk-t:hover .skico{transform:scale(1.08) rotate(-4deg)}}
+</style>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Omar Ossama, back to top"><img src="assets/omar.jpg" alt="" width="30" height="30">Omar Ossama</a>
+    <nav class="links" aria-label="Main">
+      <a href="#games">Games</a>
+      <a href="#projects">Projects</a>
+      <a href="#studies">Studies</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="de" aria-pressed="false">DE</button></div>
+    <a class="pill" href="#contact">Contact</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <video class="hero-vid" autoplay muted loop playsinline preload="auto" poster="assets/reel-poster.jpg" aria-hidden="true" tabindex="-1"><source src="assets/reel.mp4" type="video/mp4"></video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div>
+        <span class="badge"><span class="dot"></span><span>Game Design B.A. at UE Berlin</span></span>
+        <h1>Omar Ossama</h1>
+        <p class="lead">Game design student in Berlin. I make games in Unity, on my own and with teams, and I'm working on bigger ones.</p>
+        <div class="actions">
+          <a class="btn btn-blue" href="#games">Play my games</a>
+          <a class="btn btn-grey" href="#projects">See projects</a>
+        </div>
+      </div>
+      <figure class="me" style="margin:0">
+        <img src="assets/omar.jpg" alt="Portrait of Omar Ossama" width="300" height="300">
+        <figcaption class="me-cap"><span>Omar Ossama</span><span>Berlin</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="hire" aria-label="Open to work">
+    <div class="wrap">
+      <div class="hire-in">
+        <span class="hdot" aria-hidden="true"></span>
+        <div class="htext">
+          <p class="hmain">Open to a game design internship from March 2027</p>
+          <p class="hsub">Berlin preferred</p>
+        </div>
+        <div class="hact">
+          <a class="btn btn-blue" href="mailto:omar.ossama7@gmail.com">Email me</a>
+          <a class="btn btn-grey" href="assets/Omar-Mohamed-Portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="games" class="sec" aria-labelledby="games-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="games-h">Games</h2>
+          <p class="sec-sub">Finished games you can play in your browser on itch.io.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Filter games">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="solo" aria-pressed="false">Solo</button>
+          <button type="button" data-filter="team" aria-pressed="false">Team</button>
+        </div>
+      </div>
+      <div class="apps" id="apps"></div>
+    </div>
+  </section>
+
+  <section id="projects" class="sec" aria-labelledby="projects-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="projects-h"><span>In progress</span><span class="hammer" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="hmhx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e8e93"/><stop offset=".45" stop-color="#f2f2f7"/><stop offset="1" stop-color="#aeaeb2"/></linearGradient><linearGradient id="hmh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f7"/><stop offset=".5" stop-color="#aeaeb2"/><stop offset="1" stop-color="#6e6e73"/></linearGradient></defs><rect class="plank" x="22" y="53" width="38" height="6" rx="2"/><g class="nail"><rect x="40" y="44.5" width="10" height="2.5" rx="1" fill="#c7c7cc"/><rect x="44.2" y="47" width="1.6" height="7" fill="#8e8e93"/></g><g class="sp"><path d="M38 40l-5-4M52 40l5-4M45 37v-6M36 46h-5M54 46h5"/></g><g class="hm"><rect x="8" y="31" width="34" height="5" rx="2.5" fill="#c98b52"/><rect x="8" y="31" width="11" height="5" rx="2.5" fill="#7a4a24"/><rect x="37" y="20.5" width="12" height="24" rx="2.5" fill="url(#hmhx)"/><rect x="36" y="40.5" width="14" height="4" rx="1.2" fill="#8e8e93"/><rect x="38.5" y="20.5" width="9" height="2.5" rx="1" fill="#d1d1d6"/></g></svg></span></h2>
+          <p class="sec-sub">What I'm building right now.</p>
+        </div>
+      </div>
+      <div id="alpnst" class="prow">
+        <div class="al-text">
+          <img class="al-icon" src="assets/alpnst/icon.jpg" alt="ALPNST app icon: a hand-drawn alpinist with goggles and a fur hat" width="512" height="512">
+          <span class="status s-dev">In progress</span>
+          <h3 id="al-h">ALPNST</h3>
+          <p>A phone app for hiking, via ferrata, alpinism and mountaineering. It has a hand-drawn map of the Alps and gives you achievements for your hikes and summits.</p>
+          <ul class="tags"><li>iPhone and Android</li><li>Hiking</li><li>Via ferrata</li><li>Mountaineering</li></ul>
+          <p class="al-soon">Coming soon to the App Store and Google Play</p>
+        </div>
+        <video class="al-vid" src="assets/alpnst/alpnst.mp4" poster="assets/alpnst/poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="ALPNST app demo on an iPhone"></video>
+      </div>
+      <div id="northstar" class="prow">
+        <div class="al-text">
+          <img class="al-icon" src="assets/north-star/icon.jpg" alt="North Star app icon: a gold four-pointed star on dark blue" width="512" height="512">
+          <span class="status s-dev">In progress</span>
+          <h3 id="ns-h">North Star</h3>
+          <p>A navigation app with the best parts of Waze, Apple Maps and Google Maps: live countdowns at traffic lights, speed camera warnings and 3D landmarks as you drive past. Berlin is the test city.</p>
+          <ul class="tags"><li>iPhone and Android</li><li>Maps</li><li>3D landmarks</li></ul>
+          <button class="more" type="button" data-open="north-star">See the concept</button>
+        </div>
+      <div class="phone" aria-label="North Star running on an iPhone (screen recording coming soon)">
+        <i class="pb pb1"></i><i class="pb pb2"></i><i class="pb pb3"></i><i class="pb pb4"></i>
+        <div class="pscreen">
+          <div class="pisland"></div>
+          <div class="pcap">Screen recording coming soon</div>
+          <video class="pv" data-i="0" src="assets/north-star/demo1.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+          <video class="pv" data-i="1" src="assets/north-star/demo2.mp4" muted playsinline preload="auto" aria-hidden="true" style="opacity:0"></video>
+          <div class="phome"></div>
+        </div>
+      </div>
+      </div>
+      <div hidden data-art="north-star" class="art"><video class="keep" data-src="assets/north-star/world.mp4" poster="assets/north-star/hero.jpg" muted loop playsinline></video></div>
+      <div id="livesite">
+        <article class="pcard clickable" data-open="livesite" tabindex="0">
+          <div class="art">
+            <div class="ls-bar"><i></i><i></i><i></i><b>livesite</b></div>
+            <div class="ls-view">
+              <img src="assets/livesite/cover.jpg" alt="Livesite: a live 3D container port seen from the sea" loading="lazy">
+              <video id="ls-vid" src="assets/livesite/livesite.mp4" poster="assets/livesite/cover.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+            </div>
+          </div>
+          <div class="pbody">
+            <span class="status s-dev">In progress</span>
+            <h3>Livesite</h3>
+            <p>Livesite is for companies that run big sites: shipping and port companies, construction firms, hospitals, warehouses and airports. It takes the data a company already has and shows it better, as a live 3D picture of the whole site. Managers can see what is happening, spot problems early and test a fix before they do it for real.</p>
+            <ul class="tags"><li>Three.js</li><li>Next.js</li><li>Real-time</li><li>Simulation</li></ul>
+            <button class="more" type="button" data-open="livesite">See the project</button>
+          </div>
+        </article>
+      </div>
+      <div class="cards">
+
+        <article class="pcard clickable" data-open="agent-island">
+          <div class="art">
+            <img src="assets/agent-island/island.jpg" alt="Screenshot of Agent Island: a tropical island with villages, palm trees and a volcano" width="1280" height="764">
+          </div>
+          <div class="pbody">
+            <span class="status s-dev">In progress</span>
+            <h3>Agent Island</h3>
+            <p>A 3D island where my AI helpers live as characters I can talk to. Each team gets its own village and manager, and a volcano erupts when something goes wrong. I plan to release it as open source.</p>
+            <ul class="tags"><li>3D</li><li>Game-style interface</li><li>Open source (planned)</li></ul>
+            <button class="more" type="button" data-open="agent-island">See the concept</button>
+          </div>
+        </article>
+
+        <article class="pcard clickable" data-open="game-a-week">
+          <div class="art art-week" role="img" aria-label="One word. One week. One game.">
+            <p>One word.</p><p>One week.</p><p>One game.</p>
+          </div>
+          <div class="pbody">
+            <span class="status s-on">Every week</span>
+            <h3>Game A Week</h3>
+            <p>A class at my university where I make a new game every week from a one-word prompt. Each one is a small design problem: pick one idea, build it in Unity and finish it.</p>
+            <ul class="tags"><li>Unity</li><li>Rapid prototyping</li><li>UE Berlin</li></ul>
+            <button class="more" type="button" data-open="game-a-week">See the games</button>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="studies" class="sec" aria-labelledby="studies-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="studies-h">Studies and skills</h2>
+        <p style="margin-top:18px">I study Game Design at UE Berlin. I'm in my fourth semester.</p>
+        <p>This semester I have a Game A Week class, where I make a new game every week from one word.</p>
+        <p class="facts"><span>Game Design (B.A.)</span><span>UE Berlin</span><span>2025 to 2028</span></p>
+      </div>
+      <div class="skills">
+          <p class="sk-h">Skills</p>
+          <div class="sk"><div class="sk-top"><span class="sk-n">Game design and prototyping</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:90%"></i></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-n">Level design</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:85%"></i></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-n">UI and UX design</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:70%"></i></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-n">Apps and 3D on the web</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:66%"></i></div></div>
+          <p class="sk-h">Tools and Technologies</p>
+          <div class="sk sk-t"><span class="skico" data-logo="cube"><img src="assets/logos/unity.png" alt="Unity logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Unity</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:85%"></i></div></div></div>
+          <div class="sk sk-t"><span class="skico" data-logo="branch"><img src="assets/logos/git.png" alt="Git logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Git</span><span class="sk-l">Confident</span></div><div class="sk-bar"><i style="--v:70%"></i></div></div></div>
+          <div class="sk sk-t"><span class="skico" data-logo="bone"><img src="assets/logos/maya.png" alt="Autodesk Maya logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Maya</span><span class="sk-l">Learning</span></div><div class="sk-bar"><i style="--v:35%"></i></div></div></div>
+          <div class="sk sk-t"><span class="skico" data-logo="unreal"><img src="assets/logos/unreal.png" alt="Unreal Engine logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Unreal</span><span class="sk-l">Learning</span></div><div class="sk-bar"><i style="--v:20%"></i></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="sec" aria-labelledby="about-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="about-h">About</h2>
+        <p style="margin-top:18px">I'm Omar, a game design student in Berlin. I grew up in Egypt, Kuwait and Dubai, so I bring an international view and I'm used to working with people from many cultures.</p>
+        <p>Next to my weekly university games, I'm building bigger projects like ALPNST, North Star and Livesite.</p>
+        <p>Outside of work I like travelling, hiking, the gym and boxing.</p>
+      </div>
+      <div class="about-r">
+        <p class="ab-h">Volunteering</p>
+        <div class="vol">
+          <div class="vol-i"><span class="vol-logo"><img src="assets/logos/games-ground.jpg" alt="Games Ground logo" width="256" height="256"></span><div><b>Games Ground Berlin</b><span>Volunteer, 13 to 16 November 2025</span></div></div>
+          <div class="vol-i"><span class="vol-logo"><img src="assets/logos/a-maze.jpg" alt="A MAZE. / Berlin 2026 logo" width="256" height="256"></span><div><b>A MAZE. / Berlin</b><span>Volunteer, 13 to 16 May 2026</span></div></div>
+        </div>
+        <p class="ab-h">Languages</p>
+        <div class="skills langs">
+          <div class="sk"><div class="sk-top"><span class="sk-n">Arabic</span><span class="sk-l">Native</span></div><div class="sk-bar"><i style="--v:100%"></i></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-n">English</span><span class="sk-l">Fluent</span></div><div class="sk-bar"><i style="--v:92%"></i></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-n">German</span><span class="sk-l">B2</span></div><div class="sk-bar"><i style="--v:68%"></i></div></div>
+        </div>
+        <p class="ab-h">Where I've lived</p>
+        <ol class="tl">
+          <li><b>Egypt</b><span>Smart Village School, until 2018</span></li>
+          <li><b>Kuwait City</b><span>The British School of Kuwait, 2018 to 2020</span></li>
+          <li><b>Dubai</b><span>Universal American School, 2020 to 2022</span></li>
+          <li><b>Giza</b><span>El Alsson British &amp; American International School, 2022 to 2023</span></li>
+          <li class="now"><b>Berlin</b><span>University of Europe for Applied Sciences (UE), since 2025</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="sec" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="contact">
+        <h2 id="contact-h">Let's talk</h2>
+        <div class="icons">
+          <a class="icon-btn" href="https://omarossama.itch.io" target="_blank" rel="noopener" aria-label="My itch.io page" title="itch.io">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 3.500h15l2 4.500v1.500a2.600 2.600 0 0 1-5.200 0 2.600 2.600 0 0 1-4.600 0 2.600 2.600 0 0 1-4.600 0 2.600 2.600 0 0 1-5.200 0V8l2.600-4.500z"/><path d="M5 12.500V20h14v-7.500"/><path d="M9.500 15.500h5"/></svg>
+          </a>
+          <a class="icon-btn" id="mail" href="mailto:omar.ossama7@gmail.com" aria-label="Copy my email address" title="Email">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.500"/><path d="M3.500 7.500l8.500 6 8.500-6"/></svg>
+          </a>
+        </div>
+        <p class="note" id="note" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>© <span id="year">2026</span> Omar Ossama</span>
+  <span>Berlin</span>
+</footer>
+
+<dialog id="story" aria-labelledby="story-title">
+  <button class="sx" id="story-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="sn sprev" id="story-prev" type="button" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="sn snext" id="story-next" type="button" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="sin" id="story-body"></div>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <button class="x" id="sheet-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="sheet-body"></div>
+</dialog>
+<script>
+// ------------------------------------------------------------------
+// EDIT HERE: your games. Add, remove or reorder them and the page updates.
+//   team: 0 means solo. A number means a team of that many people.
+//   sub:  one short line under the title (leave "" for none).
+//   img:  a picture in assets/games (square works best).
+// ------------------------------------------------------------------
+const games = [
+  { title: "Dress Code", sub: "You are the door.", team: 0, url: "https://omarossama.itch.io/dress-code", img: "assets/games/dress-code-cover.jpg" },
+  { title: "Hold It", sub: "Don't sneeze at the wedding.", team: 0, url: "https://omarossama.itch.io/hold-it", img: "assets/games/hold-it.jpg" },
+  { title: "Oktoberfest Gone Wrong", sub: "The wheel is loose!", team: 0, url: "https://omarossama.itch.io/oktoberfest-gone-wrong", img: "assets/games/oktoberfest.jpg" },
+  { title: "Jump Game", sub: "The trampoline party show.", team: 0, url: "https://omarossama.itch.io/jump-game", img: "assets/games/jump.jpg" },
+  { title: "Csongor Robbed the Florian Bank", sub: "", team: 0, url: "https://omarossama.itch.io/csongor-stole-the-florian-bank", img: "assets/games/csongor.jpg" },
+  { title: "Grand Theft of the Florian Bank", sub: "A strategy game.", team: 4, url: "https://ramnindersingh.itch.io/grand-theft-of-the-florian-bank", img: "assets/games/grand-theft.jpg" },
+  { title: "Ganga So", sub: "A boomer shooter where your guns are art.", team: 8, url: "https://ululation.itch.io/ganga-so", img: "assets/games/ganga-so.jpg" },
+];
+
+// ------------------------------------------------------------------
+// Below this line the page gets built. You don't need to change it.
+// ------------------------------------------------------------------
+
+const info = {
+  "Dress Code": { c: "#ff375f", clip: "assets/clips/dress-code.mp4", about: "You are the bouncer at a club. Every night the dress code changes, and you decide who gets in. Let the wrong guest through and you get caught." },
+  "Hold It": { c: "#bf5af2", clip: "assets/clips/hold-it.mp4", about: "A wedding on the beach, and you have to hold it in. When the meter gets loud, let go fast for more points." },
+  "Oktoberfest Gone Wrong": { c: "#ff9f0a", clip: "assets/clips/oktoberfest.mp4", about: "The big wheel has come loose and the fair is in chaos. Dodge the wagons, jump the barrels and grab the pretzels." },
+  "Jump Game": { c: "#0a84ff", clip: "assets/clips/jump.mp4", about: "A trampoline party show. Jump across hexagon platforms, over the rope and through a shooting range to qualify for the next round." },
+  "Csongor Robbed the Florian Bank": { c: "#30d158", clip: "assets/clips/grand-theft.mp4", about: "A strategy game about robbing the Florian Bank: plan the job, crack the vault and escape by helicopter." },
+  "Grand Theft of the Florian Bank": { c: "#ff453a", clip: "assets/clips/csongor.mp4", about: "A stealth game set in a bank. Sneak past the guards and stay out of their view." },
+  "Ganga So": { c: "#64d2ff", clip: "assets/clips/ganga-so.mp4", about: "A boomer shooter where your guns are art. Your weapons are drawings and your bullets are paint." },
+};
+
+const T = {
+ "Games": "Spiele",
+ "Projects": "Projekte",
+ "Studies": "Studium",
+ "About": "Über mich",
+ "Contact": "Kontakt",
+ "Game Design B.A. at UE Berlin": "Game Design B.A. an der UE Berlin",
+ "Game design student in Berlin. I make games in Unity, on my own and with teams, and I'm working on bigger ones.": "Game-Design-Student in Berlin. Ich mache Spiele in Unity, allein und im Team, und arbeite an größeren.",
+ "Play my games": "Meine Spiele spielen",
+ "See projects": "Projekte ansehen",
+ "Finished games you can play in your browser on itch.io.": "Fertige Spiele, die du im Browser auf itch.io spielen kannst.",
+ "All": "Alle",
+ "Solo": "Solo",
+ "Team": "Team",
+ "In progress": "In Arbeit",
+ "What I'm building right now.": "Woran ich gerade arbeite.",
+ "In development": "In Entwicklung",
+ "Every week": "Jede Woche",
+ "A navigation app with the best parts of Waze, Apple Maps and Google Maps: live countdowns at traffic lights, speed camera warnings and 3D landmarks as you drive past. Berlin is the test city.": "Eine Navigations-App mit dem Besten aus Waze, Apple Maps und Google Maps: Live-Countdowns an Ampeln, Blitzerwarnungen und 3D-Wahrzeichen beim Vorbeifahren. Berlin ist die Teststadt.",
+ "iPhone and Android": "iPhone und Android",
+ "Maps": "Karten",
+ "3D landmarks": "3D-Wahrzeichen",
+ "See the concept": "Konzept ansehen",
+ "A 3D island where my AI helpers live as characters I can talk to. Each team gets its own village and manager, and a volcano erupts when something goes wrong. I plan to release it as open source.": "Eine 3D-Insel, auf der meine KI-Helfer als Figuren leben, mit denen ich reden kann. Jedes Team bekommt ein eigenes Dorf und einen Manager, und ein Vulkan bricht aus, wenn etwas schiefgeht. Ich plane, es als Open Source zu veröffentlichen.",
+ "3D": "3D",
+ "Game-style interface": "Spiel-Oberfläche",
+ "Open source (planned)": "Open Source (geplant)",
+ "One word.": "Ein Wort.",
+ "One week.": "Eine Woche.",
+ "One game.": "Ein Spiel.",
+ "A class at my university where I make a new game every week from a one-word prompt. Each one is a small design problem: pick one idea, build it in Unity and finish it.": "Ein Kurs an meiner Uni, in dem ich jede Woche aus einem einzigen Wort ein neues Spiel mache. Jedes ist ein kleines Designproblem: eine Idee wählen, in Unity bauen und fertigstellen.",
+ "Rapid prototyping": "Schnelles Prototyping",
+ "UE Berlin": "UE Berlin",
+ "My research looks at one question: why so few big games come from Africa and the Middle East.": "Meine Forschung stellt eine Frage: Warum kommen so wenige große Spiele aus Afrika und dem Nahen Osten?",
+ "Degree": "Abschluss",
+ "Game Design (B.A.)": "Game Design (B.A.)",
+ "University": "Universität",
+ "University of Europe for Applied Sciences, Berlin": "University of Europe for Applied Sciences, Berlin",
+ "Finishing": "Abschluss im Jahr",
+ "Weekly class": "Wöchentlicher Kurs",
+ "Engine": "Engine",
+ "Research": "Forschung",
+ "Games from Africa and the Middle East": "Spiele aus Afrika und dem Nahen Osten",
+ "I speak Arabic, English and German, and I live in Berlin. Next to my studies I worked part-time in a Kaufland warehouse until October 2026.": "Ich spreche Arabisch, Englisch und Deutsch und lebe in Berlin. Neben dem Studium habe ich bis Oktober 2026 in Teilzeit im Kaufland-Lager gearbeitet.",
+ "Work experience": "Berufserfahrung",
+ "Part-time warehouse worker, Mopro department. Spring 2026 to October 2026": "Lagermitarbeiter in Teilzeit, Abteilung Mopro. Frühjahr 2026 bis Oktober 2026",
+ "Where I've lived": "Wo ich gelebt habe",
+ "The British School of Kuwait, 2018 to 2020": "The British School of Kuwait, 2018 bis 2020",
+ "Universal American School, 2020 to 2022": "Universal American School, 2020 bis 2022",
+ "El Alsson British & American International School, 2022 to 2023": "El Alsson British & American International School, 2022 bis 2023",
+ "Now": "Jetzt",
+ "Languages": "Sprachen",
+ "Arabic": "Arabisch",
+ "Native": "Muttersprache",
+ "English": "Englisch",
+ "Fluent": "Fließend",
+ "German": "Deutsch",
+ "Let's talk": "Lass uns reden",
+ "Skip to games": "Zu den Spielen",
+ "This semester I have a Game A Week class, where I make a new game every week from one word.": "Dieses Semester habe ich den Kurs Game A Week, in dem ich jede Woche aus einem Wort ein neues Spiel mache.",
+ "I'm Omar, a game design student in Berlin. I grew up in Egypt, Kuwait and Dubai, so I bring an international view and I'm used to working with people from many cultures.": "Ich bin Omar, Game-Design-Student in Berlin. Ich bin in Ägypten, Kuwait und Dubai aufgewachsen, bringe deshalb eine internationale Sicht mit und bin es gewohnt, mit Menschen aus vielen Kulturen zu arbeiten.",
+ "Next to my weekly university games, I'm building bigger projects like ALPNST, North Star and Livesite.": "Neben meinen wöchentlichen Uni-Spielen baue ich größere Projekte wie ALPNST, North Star und Livesite.",
+ "Outside of work I like travelling, hiking, the gym and boxing.": "In meiner Freizeit reise ich gern, wandere, gehe ins Fitnessstudio und boxe.",
+
+ "UI and UX design": "UI- und UX-Design",
+ "Unreal": "Unreal",
+ "Git": "Git",
+ "Maya": "Maya",
+ "I study Game Design at UE Berlin. I'm in my fourth semester.": "Ich studiere Game Design an der UE Berlin, im vierten Semester.",
+ "Every week I make a new game from one word in my Game A Week class. My bachelor's research is about games from Egypt and the Arab world.": "In meinem Kurs Game A Week mache ich jede Woche ein neues Spiel aus einem Wort. Meine Bachelorarbeit handelt von Spielen aus Ägypten und der arabischen Welt.",
+ "I'm Omar, a game designer from Egypt. I grew up in Egypt, Kuwait and Dubai, and now I live in Berlin.": "Ich bin Omar, ein Game Designer aus Ägypten. Ich bin in Ägypten, Kuwait und Dubai aufgewachsen und lebe jetzt in Berlin.",
+ "I like making short, funny games, and I'm also building bigger projects like a hiking app and a navigation app. One day I want to make a game set in Egypt.": "Ich mache gern kurze, lustige Spiele und baue auch größere Projekte wie eine Wander-App und eine Navigations-App. Eines Tages möchte ich ein Spiel machen, das in Ägypten spielt.",
+ "You are the door.": "Du bist die Tür.",
+ "Skills": "Fähigkeiten",
+ "Tools and Technologies": "Tools und Technologien",
+ "Game design": "Game Design",
+ "Rules, loops and prototypes": "Regeln, Spielschleifen und Prototypen",
+ "Layouts, pacing and flow": "Aufbau, Tempo und Spielfluss",
+ "UI and UX": "UI und UX",
+ "Menus, apps and interfaces": "Menüs, Apps und Oberflächen",
+ "2D and 3D games": "2D- und 3D-Spiele",
+ "3D game development": "3D-Spieleentwicklung",
+ "Version control": "Versionskontrolle",
+ "3D rigging and animation": "3D-Rigging und Animation",
+ "Confident": "Sicher",
+ "Basic": "Grundlagen",
+
+ "In my Game A Week class I get one word as a prompt and have one week to turn it into a playable game. It taught me to cut an idea down to the one thing that is fun, and to always ship.": "In meinem Kurs Game A Week bekomme ich ein einziges Wort als Vorgabe und habe eine Woche, um daraus ein spielbares Spiel zu machen. So habe ich gelernt, eine Idee auf das zu reduzieren, was Spaß macht, und immer fertig zu werden.",
+ "Next to that I'm learning 3D rigging and animation in Maya. For my bachelor's I'm researching how Egypt and the Arab world show up in games, and why so few big games are made there.": "Daneben lerne ich 3D-Rigging und Animation in Maya. Für meinen Bachelor erforsche ich, wie Ägypten und die arabische Welt in Spielen gezeigt werden und warum dort so wenige große Spiele entstehen.",
+ "I like games that you understand in seconds and still laugh about later, like holding in a sneeze at a wedding or working the door of a club. I also build bigger things, like a navigation app and a hiking app, because I enjoy designing anything people interact with.": "Ich mag Spiele, die man in Sekunden versteht und über die man später noch lacht, wie ein Niesen auf einer Hochzeit zu unterdrücken oder an der Tür eines Clubs zu stehen. Ich baue auch größere Sachen, wie eine Navigations-App und eine Wander-App, weil ich gern alles gestalte, womit Menschen interagieren.",
+ "What drives me most is seeing my part of the world in games. One day I want to make a cinematic adventure set in Egypt, told in Arabic.": "Am meisten treibt mich an, meinen Teil der Welt in Spielen zu sehen. Eines Tages möchte ich ein filmisches Abenteuer machen, das in Ägypten spielt und auf Arabisch erzählt wird.",
+ "Outside of games I love the mountains, which is where ALPNST comes from, and I'm into aviation. I also help out at Berlin game events to meet the people who make games here.": "Außerhalb von Spielen liebe ich die Berge, daher kommt ALPNST, und ich interessiere mich für die Luftfahrt. Außerdem helfe ich bei Berliner Games-Events mit, um die Leute kennenzulernen, die hier Spiele machen.",
+
+ "I study Game Design at UE Berlin, where I make a new game every week from a one-word prompt. My research asks why so few big games come from Africa and the Middle East.": "Ich studiere Game Design an der UE Berlin und mache dort jede Woche aus einem einzigen Wort ein neues Spiel. Meine Forschung fragt, warum so wenige große Spiele aus Afrika und dem Nahen Osten kommen.",
+ "Unity": "Unity",
+ "Egypt": "Ägypten",
+ "Smart Village School, until 2018": "Smart Village School, bis 2018",
+ "University of Europe for Applied Sciences (UE), since 2025": "University of Europe for Applied Sciences (UE), seit 2025",
+ "You run the door. Check the dress code.": "Du stehst an der Tür. Prüf den Dresscode.",
+ "You are the bouncer at a club. Every night the dress code changes, and you decide who gets in. Let the wrong guest through and you get caught.": "Du bist Türsteher in einem Club. Jede Nacht ändert sich der Dresscode, und du entscheidest, wer reinkommt. Lässt du den falschen Gast durch, wirst du erwischt.",
+
+ "A phone app for hiking, via ferrata, alpinism and mountaineering. It has a hand-drawn map of the Alps and gives you achievements for your hikes and summits.": "Eine Handy-App für Wandern, Klettersteige, Alpinismus und Bergsteigen. Sie hat eine handgezeichnete Karte der Alpen und gibt dir Erfolge für deine Wanderungen und Gipfel.",
+ "Studies and skills": "Studium und Fähigkeiten",
+ "UE Berlin": "UE Berlin",
+ "2025 to 2028": "2025 bis 2028",
+ "Game design and prototyping": "Game Design und Prototyping",
+ "Unity and C#": "Unity und C#",
+ "Level design": "Leveldesign",
+ "UI and UX design": "UI- und UX-Design",
+ "Apps and 3D on the web": "Apps und 3D im Web",
+ "3D in Maya: rigging and animation": "3D in Maya: Rigging und Animation",
+ "Strong": "Stark",
+ "Good": "Gut",
+ "Learning": "Am Lernen",
+ "I speak Arabic, English and German.": "Ich spreche Arabisch, Englisch und Deutsch.",
+ "Volunteering": "Ehrenamt",
+ "Volunteer, 13 to 16 November 2025": "Freiwilliger Helfer, 13. bis 16. November 2025",
+ "Volunteer, 13 to 16 May 2026": "Freiwilliger Helfer, 13. bis 16. Mai 2026",
+
+ "Coming soon to the App Store and Google Play": "Bald im App Store und bei Google Play",
+ "An iPhone app for hiking, via ferrata, alpinism and mountaineering. It has a hand-drawn map of the Alps and gives you achievements for your hikes and summits.": "Eine iPhone-App für Wandern, Klettersteige, Alpinismus und Bergsteigen. Sie hat eine handgezeichnete Karte der Alpen und gibt dir Erfolge für deine Wanderungen und Gipfel.",
+ "iPhone": "iPhone",
+ "Hiking": "Wandern",
+ "Via ferrata": "Klettersteig",
+ "Mountaineering": "Bergsteigen",
+ "Livesite is for companies that run big sites: shipping and port companies, construction firms, hospitals, warehouses and airports. It takes the data a company already has and shows it better, as a live 3D picture of the whole site. Managers can see what is happening, spot problems early and test a fix before they do it for real.": "Livesite ist für Unternehmen mit großen Geländen: Reedereien und Häfen, Baufirmen, Krankenhäuser, Lager und Flughäfen. Es nimmt die Daten, die ein Unternehmen schon hat, und zeigt sie besser, als live 3D-Bild des ganzen Geländes. Manager sehen, was passiert, erkennen Probleme früh und testen eine Lösung, bevor sie sie umsetzen.",
+ "Companies that run big sites, like ports, construction sites, hospitals, warehouses and airports, already have lots of data in different systems and spreadsheets, but nobody can see it all at once. Livesite does not replace those systems. It takes the data the company already has and shows it better, as one live 3D picture of the whole site in the browser. People on shift can see what is happening now and what is likely to happen next, and they can test a fix before they do it for real.": "Unternehmen mit großen Geländen, etwa Häfen, Baustellen, Krankenhäuser, Lager und Flughäfen, haben schon viele Daten in verschiedenen Systemen und Tabellen, aber niemand sieht alles auf einmal. Livesite ersetzt diese Systeme nicht. Es nimmt die Daten, die das Unternehmen schon hat, und zeigt sie besser, als ein live 3D-Bild des ganzen Geländes im Browser. Die Schicht sieht, was jetzt passiert und was als Nächstes wahrscheinlich passiert, und kann eine Lösung testen, bevor sie sie umsetzt.",
+ "Made for": "Gemacht für",
+ "Shipping and port companies, construction firms, hospitals, warehouses and airports": "Reedereien und Hafenbetriebe, Baufirmen, Krankenhäuser, Lager und Flughäfen",
+ "Your data": "Deine Daten",
+ "Uses the data a company already has and only shows it better": "Nutzt die Daten, die ein Unternehmen schon hat, und zeigt sie nur besser",
+ "What it does": "Was es tut",
+ "Shows live status, warns about problems early, suggests fixes and lets you test them first": "Zeigt den Live-Status, warnt früh vor Problemen, schlägt Lösungen vor und lässt dich sie erst testen",
+ "Demo sites": "Demo-Standorte",
+ "See the project": "Projekt ansehen",
+ "Three.js": "Three.js",
+ "Next.js": "Next.js",
+ "Real-time": "Echtzeit",
+ "Simulation": "Simulation",
+ "A live 3D copy of a working site, right in your browser. Watch ships, cranes, trucks and people move under real sun and weather. It warns you before problems happen and lets you test a fix safely first.": "Eine live 3D-Kopie eines Betriebsgeländes, direkt im Browser. Sieh zu, wie Schiffe, Kräne, Lkw und Menschen sich unter echter Sonne und echtem Wetter bewegen. Sie warnt dich vor Problemen und lässt dich eine Lösung erst sicher testen.",
+ "Big operations like ports, warehouses and airports run on many separate systems. Livesite brings them together as a live 3D world in the browser, so the people on shift can see what is happening, what will happen next and what to do about it.": "Große Betriebe wie Häfen, Lager und Flughäfen laufen auf vielen getrennten Systemen. Livesite bringt sie als live 3D-Welt im Browser zusammen, damit die Schicht sieht, was passiert, was als Nächstes passiert und was zu tun ist.",
+ "Five sites": "Fünf Standorte",
+ "A container port, a warehouse, an airport, a construction site and a hospital campus": "Ein Containerhafen, ein Lager, ein Flughafen, eine Baustelle und ein Krankenhausgelände",
+ "Light and weather": "Licht und Wetter",
+ "The sun follows the real time of day, with rain, storms and lightning": "Die Sonne folgt der echten Tageszeit, mit Regen, Stürmen und Blitzen",
+ "Warnings": "Warnungen",
+ "Problems are flagged before they happen, with fixes ranked by time and money saved": "Probleme werden vorher gemeldet, Lösungen nach gesparter Zeit und Geld sortiert",
+ "Try it safely": "Sicher ausprobieren",
+ "Test a decision on a copy of the operation before you apply it": "Teste eine Entscheidung an einer Kopie des Betriebs, bevor du sie umsetzt",
+ "Shift tools": "Werkzeuge für die Schicht",
+ "People, berth planner, reefer watch and gang order": "Personal, Liegeplatzplaner, Kühlcontainer-Überwachung und Gang-Bestellung",
+ "Time machine": "Zeitmaschine",
+ "Replay any moment of the day": "Spiele jeden Moment des Tages noch einmal ab",
+ "Built with": "Gebaut mit",
+ "Next.js, React, TypeScript and Three.js": "Next.js, React, TypeScript und Three.js",
+ "Tests": "Tests",
+ "Over 1,300 automated tests": "Über 1.300 automatische Tests",
+ "All companies, ships, brands and people in the demo are fictional.": "Alle Firmen, Schiffe, Marken und Personen in der Demo sind erfunden.",
+ "The container port, seen from the sea": "Der Containerhafen, vom Meer aus gesehen",
+ "The light follows the real time of day": "Das Licht folgt der echten Tageszeit",
+ "The container yard with cranes, stacks and trucks": "Der Containerplatz mit Kränen, Stapeln und Lkw",
+ "Live weather: rain on the quay": "Live-Wetter: Regen am Kai",
+ "A night storm with lightning over the port": "Ein nächtliches Gewitter mit Blitzen über dem Hafen",
+ "A warehouse yard with trucks and forklifts": "Ein Lagerhof mit Lkw und Gabelstaplern",
+ "The airport apron and terminal": "Das Flughafenvorfeld und das Terminal",
+ "A construction site with tower cranes": "Eine Baustelle mit Turmdrehkränen",
+ "A hospital campus at night": "Ein Krankenhausgelände bei Nacht",
+ "People: who is on shift and who is off sick": "Personal: wer Schicht hat und wer krank ist",
+ "Berth planner: a ship is late, here are your options": "Liegeplatzplaner: ein Schiff ist spät, hier sind deine Optionen",
+ "Gang order: how many dock gangs to order for tomorrow": "Gang-Bestellung: wie viele Hafenarbeiter-Gangs für morgen",
+ "Screen recording coming soon": "Bildschirmaufnahme folgt bald",
+ "See the games": "Spiele ansehen",
+ "New": "Neu",
+ "Prompt": "Vorgabe",
+ "Time": "Zeit",
+ "Result": "Ergebnis",
+ "One word": "Ein Wort",
+ "One week": "Eine Woche",
+ "One finished game": "Ein fertiges Spiel",
+ "A class at my university where I make a new game every week from a one-word prompt. These are the ones I have made so far.": "Ein Kurs an meiner Uni, in dem ich jede Woche aus einem einzigen Wort ein neues Spiel mache. Das sind die, die ich bisher gemacht habe.",
+ "Open to a game design internship from March 2027": "Offen für ein Game-Design-Praktikum ab März 2027",
+ "Berlin preferred": "Am liebsten in Berlin",
+ "Email me": "Schreib mir",
+ "Portfolio PDF": "Portfolio als PDF",
+ "Hover to play": "Drüberfahren zum Abspielen",
+ "Open": "Öffnen",
+ "Play on itch.io": "Auf itch.io spielen",
+ "Format": "Format",
+ "Made in": "Gemacht mit",
+ "Where": "Wo",
+ "In your browser, on itch.io": "Im Browser, auf itch.io",
+ "A wedding on the beach, and you have to hold it in. When the meter gets loud, let go fast for more points.": "Eine Hochzeit am Strand, und du musst es verkneifen. Wenn die Anzeige laut wird, lass schnell los für mehr Punkte.",
+ "The big wheel has come loose and the fair is in chaos. Dodge the wagons, jump the barrels and grab the pretzels.": "Das Riesenrad hat sich gelöst und das Fest versinkt im Chaos. Weiche den Wagen aus, spring über die Fässer und schnapp dir die Brezeln.",
+ "A trampoline party show. Jump across hexagon platforms, over the rope and through a shooting range to qualify for the next round.": "Eine Trampolin-Partyshow. Spring über Sechseck-Plattformen, übers Seil und durch eine Schießbude, um dich für die nächste Runde zu qualifizieren.",
+ "A stealth game set in a bank. Sneak past the guards and stay out of their view.": "Ein Schleichspiel in einer Bank. Schleiche an den Wachen vorbei und bleib außerhalb ihres Blickfelds.",
+ "A strategy game about robbing the Florian Bank: plan the job, crack the vault and escape by helicopter.": "Ein Strategiespiel über den Raub der Florian Bank: plane den Coup, knack den Tresor und fliehe per Hubschrauber.",
+ "A boomer shooter where your guns are art. Your weapons are drawings and your bullets are paint.": "Ein Boomer-Shooter, in dem deine Waffen Kunst sind. Deine Waffen sind Zeichnungen und deine Kugeln sind Farbe.",
+ "Play": "Spielen",
+ "Solo project, on itch.io": "Solo-Projekt, auf itch.io",
+ "Team of 4, on itch.io": "Team aus 4, auf itch.io",
+ "Team of 8, on itch.io": "Team aus 8, auf itch.io",
+ "Email address copied": "E-Mail-Adresse kopiert",
+ "Don't sneeze at the wedding.": "Nicht auf der Hochzeit niesen.",
+ "The wheel is loose!": "Das Rad ist locker!",
+ "The trampoline party show.": "Die Trampolin-Partyshow.",
+ "A strategy game.": "Ein Strategiespiel.",
+ "A boomer shooter where your guns are art.": "Ein Boomer-Shooter, in dem deine Waffen Kunst sind.",
+ "A 3D island where my AI helpers live as characters I can talk to. Each team of helpers gets its own village and a manager, so I can see who is working on what at a glance.": "Eine 3D-Insel, auf der meine KI-Helfer als Figuren leben, mit denen ich reden kann. Jedes Helfer-Team bekommt ein eigenes Dorf und einen Manager, so sehe ich auf einen Blick, wer woran arbeitet.",
+ "Live view": "Live-Ansicht",
+ "See my running AI coding sessions as characters on the island": "Meine laufenden KI-Coding-Sitzungen als Figuren auf der Insel sehen",
+ "Agent editor": "Agent-Editor",
+ "Change a helper from inside the game": "Einen Helfer direkt im Spiel ändern",
+ "Volcano": "Vulkan",
+ "Erupts when something goes wrong": "Bricht aus, wenn etwas schiefgeht",
+ "Look": "Look",
+ "Bright tropical cartoon, a curved toy-planet world and a chunky game interface": "Heller tropischer Cartoon-Stil, eine gewölbte Spielzeugplanet-Welt und eine kräftige Spiel-Oberfläche",
+ "Art": "Grafik",
+ "Free CC0 art packs from Kenney and Quaternius": "Kostenlose CC0-Grafikpakete von Kenney und Quaternius",
+ "Release": "Veröffentlichung",
+ "Open source on GitHub, planned": "Open Source auf GitHub, geplant",
+ "At night, with the volcano glowing": "Nachts, mit glühendem Vulkan",
+ "Up close with the characters": "Nah bei den Figuren",
+ "The agent editor": "Der Agent-Editor",
+ "World settings: look, time of day and light": "Welt-Einstellungen: Look, Tageszeit und Licht",
+ "A sunny day on the island": "Ein sonniger Tag auf der Insel",
+ "A navigation app that takes the best part of each map app you already know and puts them together, with an Apple Maps look. Berlin is the test city, and it is built for iPhone and Android.": "Eine Navigations-App, die das Beste jeder bekannten Karten-App verbindet, im Apple-Maps-Look. Berlin ist die Teststadt, gebaut für iPhone und Android.",
+ "Navigation": "Navigation",
+ "A blue route, lane arrows, arrival time and distance": "Blaue Route, Spurpfeile, Ankunftszeit und Entfernung",
+ "The Eiffel Tower, the Colosseum, the Brandenburg Gate and more": "Der Eiffelturm, das Kolosseum, das Brandenburger Tor und mehr",
+ "Globe": "Globus",
+ "Zoom out from a street to a globe with the city lights of the night side": "Von der Straße bis zum Globus mit den Lichtern der Nachtseite herauszoomen",
+ "Day and night": "Tag und Nacht",
+ "Each place has a day look and a night look": "Jeder Ort hat einen Tag- und einen Nacht-Look",
+ "Planned": "Geplant",
+ "Live traffic light countdowns and speed camera warnings": "Live-Ampel-Countdowns und Blitzerwarnungen",
+ "Test city": "Teststadt",
+ "Berlin": "Berlin",
+ "Screenshots from the web version of North Star.": "Screenshots aus der Web-Version von North Star.",
+ "Driving in Berlin: the route, lane arrows and arrival time": "Fahrt durch Berlin: Route, Spurpfeile und Ankunftszeit",
+ "The recommended lanes light up on a wide boulevard": "Die empfohlenen Spuren leuchten auf einem breiten Boulevard auf",
+ "Following a raised flyover in Cairo": "Fahrt über eine Hochstraße in Kairo",
+ "Zoomed all the way out: a satellite globe with city lights": "Ganz herausgezoomt: ein Satelliten-Globus mit Stadtlichtern",
+ "The Eiffel Tower at night": "Der Eiffelturm bei Nacht",
+ "The same tower in the day look": "Derselbe Turm im Tag-Look",
+ "The Colosseum in Rome": "Das Kolosseum in Rom",
+ "The Brandenburg Gate in Berlin": "Das Brandenburger Tor in Berlin",
+ "The TV tower and Alexanderplatz at sunset": "Fernsehturm und Alexanderplatz bei Sonnenuntergang",
+ "Lower Manhattan at night": "Lower Manhattan bei Nacht"
+};
+let lang = "en";
+const tr = (s) => (lang === "de" && T[s]) || s;
+
+const list = document.getElementById("apps");
+
+function renderGames() {
+  const f0 = (document.querySelector('.seg [aria-pressed="true"]') || {dataset:{filter:"all"}}).dataset.filter;
+  list.innerHTML = "";
+  games.forEach((g) => {
+  const gi = info[g.title] || {};
+  const a = document.createElement("div");
+  a.className = "gcard";
+  a.tabIndex = 0;
+  a.setAttribute("role", "button");
+  a.setAttribute("aria-label", g.title);
+  a.style.setProperty("--c", gi.c || "#0a84ff");
+  a.dataset.kind = g.team ? "team" : "solo";
+  a.dataset.i = String(games.indexOf(g));
+  const who = tr(g.team ? `Team of ${g.team}, on itch.io` : "Solo project, on itch.io");
+  a.innerHTML = `
+    <div class="gmedia"><img src="${g.img}" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="${gi.clip || ""}"></video><span class="gchip">${tr("Hover to play")}</span></div>
+    <div class="gbody">
+      <h3>${g.title}</h3>
+      ${g.sub ? `<p>${tr(g.sub)}</p>` : ""}
+      <span class="meta">${who}</span>
+      <span class="get">${tr("Open")}</span>
+    </div>`;
+  a.hidden = f0 !== "all" && a.dataset.kind !== f0;
+  bindCard(a);
+  list.appendChild(a);
+  });
+}
+renderGames();
+
+// All / Solo / Team filter
+document.querySelectorAll(".seg button").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const f = b.dataset.filter;
+    list.querySelectorAll(".gcard").forEach((el) => { el.hidden = f !== "all" && el.dataset.kind !== f; });
+  });
+});
+
+// highlight the current section in the navigation bar
+try {
+  const links = [...document.querySelectorAll(".links a")];
+  const byId = Object.fromEntries(links.map((l) => [l.getAttribute("href").slice(1), l]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting && byId[e.target.id]) {
+        links.forEach((l) => l.removeAttribute("aria-current"));
+        byId[e.target.id].setAttribute("aria-current", "true");
+      }
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  Object.keys(byId).forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+} catch (e) { /* the page works without highlighting */ }
+
+// email icon: copies the address (a mailto link is not reliable everywhere)
+const mail = document.getElementById("mail");
+if (mail) {
+  mail.addEventListener("click", () => {
+    const address = mail.getAttribute("href").replace("mailto:", "");
+    const note = document.getElementById("note");
+    const show = (t) => { note.textContent = t; };
+    try {
+      navigator.clipboard.writeText(address).then(() => show(tr("Email address copied")), () => show(address));
+    } catch (e) { show(address); }
+  });
+}
+
+// ------------------------------------------------------------------
+// EDIT HERE: the pages that open when you click a project.
+// Add pictures like this:  shots: [{ src: "assets/north-star/map.jpg", caption: "The map" }]
+// Put the picture files in the assets folder. With no pictures, no gallery shows.
+// ------------------------------------------------------------------
+const details = {
+  "agent-island": {
+    title: "Agent Island", status: "In progress", cls: "s-dev",
+    intro: "A 3D island where my AI helpers live as characters I can talk to. Each team of helpers gets its own village and a manager, so I can see who is working on what at a glance.",
+    features: [
+      ["Live view", "See my running AI coding sessions as characters on the island"],
+      ["Agent editor", "Change a helper from inside the game"],
+      ["Volcano", "Erupts when something goes wrong"],
+      ["Look", "Bright tropical cartoon, a curved toy-planet world and a chunky game interface"],
+      ["Art", "Free CC0 art packs from Kenney and Quaternius"],
+      ["Release", "Open source on GitHub, planned"],
+    ],
+    shots: [
+      { src: "assets/agent-island/night.jpg", caption: "At night, with the volcano glowing" },
+      { src: "assets/agent-island/closeup.jpg", caption: "Up close with the characters" },
+      { src: "assets/agent-island/editor.jpg", caption: "The agent editor" },
+      { src: "assets/agent-island/settings.jpg", caption: "World settings: look, time of day and light" },
+      { src: "assets/agent-island/sunny.jpg", caption: "A sunny day on the island" },
+    ],
+  },
+  "north-star": {
+    title: "North Star", status: "In progress", cls: "s-dev",
+    intro: "A navigation app that takes the best part of each map app you already know and puts them together, with an Apple Maps look. Berlin is the test city, and it is built for iPhone and Android.",
+    features: [
+      ["Navigation", "A blue route, lane arrows, arrival time and distance"],
+      ["3D landmarks", "The Eiffel Tower, the Colosseum, the Brandenburg Gate and more"],
+      ["Globe", "Zoom out from a street to a globe with the city lights of the night side"],
+      ["Day and night", "Each place has a day look and a night look"],
+      ["Planned", "Live traffic light countdowns and speed camera warnings"],
+      ["Test city", "Berlin"],
+    ],
+    note: "Screenshots from the web version of North Star.",
+    shots: [
+      { src: "assets/north-star/berlin-drive.jpg", shape: "p34", caption: "Driving in Berlin: the route, lane arrows and arrival time" },
+      { src: "assets/north-star/boulevard.jpg", shape: "tall", caption: "The recommended lanes light up on a wide boulevard" },
+      { src: "assets/north-star/cairo.jpg", shape: "tall", caption: "Following a raised flyover in Cairo" },
+      { src: "assets/north-star/globe.jpg", caption: "Zoomed all the way out: a satellite globe with city lights" },
+      { src: "assets/north-star/eiffel-night.jpg", shape: "tall", caption: "The Eiffel Tower at night" },
+      { src: "assets/north-star/eiffel-day.jpg", shape: "tall", caption: "The same tower in the day look" },
+      { src: "assets/north-star/colosseum.jpg", shape: "tall", caption: "The Colosseum in Rome" },
+      { src: "assets/north-star/brandenburg.jpg", shape: "tall", caption: "The Brandenburg Gate in Berlin" },
+      { src: "assets/north-star/alexanderplatz.jpg", caption: "The TV tower and Alexanderplatz at sunset" },
+      { src: "assets/north-star/new-york.jpg", caption: "Lower Manhattan at night" },
+    ],
+  },
+};
+
+details["livesite"] = {
+  title: "Livesite", status: "In progress", cls: "s-dev",
+  intro: "Companies that run big sites, like ports, construction sites, hospitals, warehouses and airports, already have lots of data in different systems and spreadsheets, but nobody can see it all at once. Livesite does not replace those systems. It takes the data the company already has and shows it better, as one live 3D picture of the whole site in the browser. People on shift can see what is happening now and what is likely to happen next, and they can test a fix before they do it for real.",
+  features: [
+    ["Made for", "Shipping and port companies, construction firms, hospitals, warehouses and airports"],
+    ["Your data", "Uses the data a company already has and only shows it better"],
+    ["What it does", "Shows live status, warns about problems early, suggests fixes and lets you test them first"],
+    ["Demo sites", "A container port, a warehouse, an airport, a construction site and a hospital campus"],
+    ["Light and weather", "The sun follows the real time of day, with rain, storms and lightning"],
+    ["Warnings", "Problems are flagged before they happen, with fixes ranked by time and money saved"],
+    ["Try it safely", "Test a decision on a copy of the operation before you apply it"],
+    ["Shift tools", "People, berth planner, reefer watch and gang order"],
+    ["Time machine", "Replay any moment of the day"],
+    ["Built with", "Next.js, React, TypeScript and Three.js"],
+    ["Tests", "Over 1,300 automated tests"],
+  ],
+  note: "All companies, ships, brands and people in the demo are fictional.",
+  shots: [
+    { src: "assets/livesite/01.jpg", caption: "The container port, seen from the sea" },
+    { src: "assets/livesite/02.jpg", caption: "The light follows the real time of day" },
+    { src: "assets/livesite/03.jpg", caption: "The container yard with cranes, stacks and trucks" },
+    { src: "assets/livesite/04.jpg", caption: "Live weather: rain on the quay" },
+    { src: "assets/livesite/05.jpg", caption: "A night storm with lightning over the port" },
+    { src: "assets/livesite/06.jpg", caption: "A warehouse yard with trucks and forklifts" },
+    { src: "assets/livesite/07.jpg", caption: "The airport apron and terminal" },
+    { src: "assets/livesite/08.jpg", caption: "A construction site with tower cranes" },
+    { src: "assets/livesite/09.jpg", caption: "A hospital campus at night" },
+    { src: "assets/livesite/10.jpg", caption: "People: who is on shift and who is off sick" },
+    { src: "assets/livesite/11.jpg", caption: "Berth planner: a ship is late, here are your options" },
+    { src: "assets/livesite/12.jpg", caption: "Gang order: how many dock gangs to order for tomorrow" },
+  ],
+};
+
+details["game-a-week"] = {
+  title: "Game A Week", status: "Every week", cls: "s-on",
+  intro: "A class at my university where I make a new game every week from a one-word prompt. These are the ones I have made so far.",
+  features: [["Prompt", "One word"], ["Time", "One week"], ["Result", "One finished game"], ["Engine", "Unity"]],
+  shots: [],
+  week: ["Dress Code", "Hold It", "Oktoberfest Gone Wrong", "Jump Game"],
+};
+
+const sheet = document.getElementById("sheet");
+const sheetBody = document.getElementById("sheet-body");
+
+function openSheet(id) {
+  const d = details[id];
+  const src = document.querySelector(`.pcard[data-open="${id}"] .art`) || document.querySelector(`[data-art="${id}"]`);
+  if (!d || !src || !sheet.showModal) return;
+  const wkItems = (d.week || []).map((n) => {
+    const g = games.find((x) => x.title === n);
+    return g ? { title: g.title, img: g.img, url: g.url, tag: g.title === "Dress Code" ? "New" : "" } : null;
+  }).filter(Boolean);
+  const wk = wkItems.length ? `<div class="wk">${wkItems.map((w) => `<a class="wk-i" href="${w.url}" target="_blank" rel="noopener"><img src="${w.img}" alt="" loading="lazy">${w.tag ? `<em>${tr(w.tag)}</em>` : ""}<span>${w.title}</span></a>`).join("")}</div>` : "";
+  const shots = d.shots.length
+    ? `<div class="shots">${d.shots.map((s) => `<figure class="${s.shape || ""}"><img src="${s.src}" alt="${tr(s.caption) || d.title}" loading="lazy"><figcaption>${tr(s.caption || "")}</figcaption></figure>`).join("")}</div>`
+    : "";
+  sheetBody.innerHTML = `
+    <div class="sheet-art"></div>
+    <div class="sheet-text">
+      <span class="status ${d.cls}">${tr(d.status)}</span>
+      <h2 id="sheet-title">${d.title}</h2>
+      <p class="lede">${tr(d.intro)}</p>
+      ${wk}
+      ${shots}
+      ${d.note ? `<p class="sheet-note">${tr(d.note)}</p>` : ""}
+      <div class="group">${d.features.map((f) => `<div class="row"><span class="row-t">${tr(f[0])}</span><span class="row-v">${tr(f[1])}</span></div>`).join("")}</div>
+    </div>`;
+  const artCopy = src.cloneNode(true);
+  artCopy.querySelectorAll(".ns-extra,.gchip,video:not(.keep),.ls-bar").forEach((x) => x.remove());
+  artCopy.hidden = false;
+  artCopy.querySelectorAll("video.keep").forEach((v) => { v.src = v.dataset.src; const pp = v.play(); if (pp && pp.catch) pp.catch(() => {}); });
+  sheetBody.querySelector(".sheet-art").appendChild(artCopy);
+  document.documentElement.style.overflow = "hidden";
+  sheet.showModal();
+  sheet.scrollTop = 0;
+}
+
+document.querySelectorAll(".prow .more[data-open]").forEach((b) => b.addEventListener("click", () => openSheet(b.dataset.open)));
+document.querySelectorAll(".pcard.clickable").forEach((card) => {
+  card.addEventListener("click", () => openSheet(card.dataset.open));
+});
+document.getElementById("sheet-x").addEventListener("click", () => sheet.close());
+sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+sheet.addEventListener("close", () => { document.documentElement.style.overflow = ""; });
+
+// ---- game cards: hover to play, tilt, and the full-screen story ----
+function bindCard(a) {
+  const v = a.querySelector("video");
+  const start = () => { if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); a.classList.add("on"); };
+  const stop = () => { a.classList.remove("on"); v.pause(); a.style.setProperty("--rx", "0deg"); a.style.setProperty("--ry", "0deg"); };
+  a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") start(); });
+  a.addEventListener("pointerleave", stop);
+  a.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = a.getBoundingClientRect();
+    a.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 8 + "deg");
+    a.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - .5)) * 8 + "deg");
+  });
+  a.addEventListener("focus", start);
+  a.addEventListener("blur", stop);
+  a.addEventListener("click", () => openStory(+a.dataset.i));
+  a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStory(+a.dataset.i); } });
+  if (window.matchMedia && matchMedia("(hover:none)").matches && "IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => (e.intersectionRatio > .6 ? start() : stop())), { threshold: [0, .6, 1] }).observe(a);
+  }
+}
+
+const story = document.getElementById("story");
+const storyBody = document.getElementById("story-body");
+let storyIdx = 0;
+function openStory(i) {
+  if (!story.showModal) return;
+  storyIdx = (i + games.length) % games.length;
+  const g = games[storyIdx], gi = info[g.title] || {};
+  const who = tr(g.team ? `Team of ${g.team}, on itch.io` : "Solo project, on itch.io");
+  storyBody.innerHTML = `
+    <div class="svid" style="--c:${gi.c || "#0a84ff"}"><video src="${gi.clip || ""}" poster="${g.img}" autoplay muted loop playsinline></video></div>
+    <div class="stext" style="--c:${gi.c || "#0a84ff"}">
+      <span class="skind">${who}</span>
+      <h2 id="story-title">${g.title}</h2>
+      <p class="slede">${tr(gi.about || g.sub || "")}</p>
+      <div class="group">
+        <div class="row"><span class="row-t">${tr("Format")}</span><span class="row-v">${who}</span></div>
+        <div class="row"><span class="row-t">${tr("Made in")}</span><span class="row-v">Unity</span></div>
+        <div class="row"><span class="row-t">${tr("Where")}</span><span class="row-v">${tr("In your browser, on itch.io")}</span></div>
+      </div>
+      <div class="sact"><a class="btn btn-blue" href="${g.url}" target="_blank" rel="noopener">${tr("Play on itch.io")}</a></div>
+    </div>`;
+  if (!story.open) { document.documentElement.style.overflow = "hidden"; story.showModal(); }
+  story.scrollTop = 0;
+}
+document.getElementById("story-x").addEventListener("click", () => story.close());
+document.getElementById("story-prev").addEventListener("click", () => openStory(storyIdx - 1));
+document.getElementById("story-next").addEventListener("click", () => openStory(storyIdx + 1));
+story.addEventListener("close", () => { document.documentElement.style.overflow = ""; storyBody.innerHTML = ""; });
+document.addEventListener("keydown", (e) => {
+  if (!story.open) return;
+  if (e.key === "ArrowRight") openStory(storyIdx + 1);
+  if (e.key === "ArrowLeft") openStory(storyIdx - 1);
+});
+
+// ---- scroll: the hero video shrinks into a rounded screen, sections float in ----
+(function () {
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const hero = document.querySelector(".hero");
+  const vid = hero && hero.querySelector(".hero-vid");
+  const inn = hero && hero.querySelector(".hero-in");
+  if (vid && inn && !reduce) {
+    let queued = false;
+    const upd = () => {
+      queued = false;
+      const p = Math.min(Math.max(window.scrollY / (window.innerHeight * 0.9), 0), 1);
+      const e = p * p * (3 - 2 * p);
+      vid.style.transform = `translateY(${e * 5}vh) scale(${1 - 0.18 * e})`;
+      inn.style.opacity = String(Math.max(0, 1 - e * 1.5));
+      inn.style.transform = `translateY(${-e * 40}px)`;
+      if (window.scrollY > window.innerHeight * 1.15) { if (!vid.paused) vid.pause(); } else if (vid.paused) { const pp = vid.play(); if (pp && pp.catch) pp.catch(() => {}); }
+    };
+    window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+  if (!reduce && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("js-rv");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+    document.querySelectorAll(".sec-head,#apps,.cards,.hire-in,.contact,.group").forEach((el) => { el.classList.add("rv"); io.observe(el); });
+  }
+})();
+
+// Livesite showreel: plays from the start when you reach it, pauses when you leave
+(function () {
+  const v = document.getElementById("ls-vid");
+  if (!v) return;
+  let interacted = false, visible = false;
+  const tryPlay = () => { if (!interacted || !visible) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  ["scroll", "wheel", "touchmove", "keydown"].forEach((ev) => window.addEventListener(ev, () => { if (!interacted) { interacted = true; tryPlay(); } }, { passive: true }));
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => {
+      const now = e.intersectionRatio > 0.6;
+      if (now && !visible) { visible = true; try { v.currentTime = 0; } catch (x) {} tryPlay(); }
+      else if (!now && visible) { visible = false; v.pause(); }
+    }), { threshold: [0, 0.6, 1] }).observe(v);
+  }
+})();
+
+// skill bars fill in when they come into view
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  document.querySelectorAll(".skills,.tcard").forEach((el) => {
+    el.classList.add("wait");
+    new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { el.classList.remove("wait"); o.disconnect(); } }), { threshold: 0.3 }).observe(el);
+  });
+})();
+
+// ALPNST: plays like a GIF, but rests while it is off screen so scrolling stays smooth
+(function () {
+  const v = document.querySelector("#alpnst .al-vid");
+  if (!v || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+  }), { threshold: 0.15 }).observe(v);
+})();
+
+// iPhone: plays recording 1, then 2, then loops, only while the phone is on screen
+(function () {
+  const ph = document.querySelector(".phone");
+  if (!ph) return;
+  const screen = ph.querySelector(".pscreen");
+  const vs = [...ph.querySelectorAll(".pv")];
+  if (vs.length < 2) return;
+  let cur = 0, visible = false, interacted = false;
+  const show = (i) => { cur = i; vs.forEach((v, k) => { v.style.opacity = k === i ? "1" : "0"; v.style.zIndex = k === i ? "2" : "1"; if (k !== i) { v.pause(); } }); };
+  const play = () => { if (!interacted) return; const v = vs[cur]; if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); screen.classList.add("live"); };
+  vs.forEach((v, k) => v.addEventListener("ended", () => { const n = (k + 1) % vs.length; vs[n].currentTime = 0; show(n); if (visible) play(); }));
+  // wait for the visitor to scroll before anything plays
+  const arm = () => { if (interacted) return; interacted = true; if (visible) { show(0); vs[0].currentTime = 0; play(); } };
+  ["scroll", "wheel", "touchmove", "keydown"].forEach((ev) => window.addEventListener(ev, arm, { passive: true, once: false }));
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => {
+      const now = e.intersectionRatio > 0.6;
+      if (now && !visible) { show(0); vs[0].currentTime = 0; visible = true; play(); }
+      else if (!now && visible) { visible = false; vs.forEach((v) => v.pause()); }
+    }), { threshold: [0, 0.6, 1] }).observe(ph);
+  }
+})();
+
+// north star: hover slideshow (swap for real recordings later)
+(function () {
+  const c = document.querySelector("#northstar .pcard");
+  if (!c) return;
+  const v = c.querySelector(".ns-vid");
+  if (!v) return;
+  v.addEventListener("playing", () => v.classList.add("ready"));
+  const start = () => {
+    c.classList.add("on");
+    if (!v.getAttribute("src")) v.src = v.dataset.src;
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  };
+  const stop = () => { c.classList.remove("on"); v.pause(); };
+  c.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") start(); });
+  c.addEventListener("pointerleave", stop);
+  if (window.matchMedia && matchMedia("(hover:none)").matches && "IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => (e.intersectionRatio > .6 ? start() : stop())), { threshold: [0, .6, 1] }).observe(c);
+  }
+})();
+
+// EN / DE switch
+const tagged = [];
+document.querySelectorAll("h1,h2,h3,p,span,a,button,li,.row-t,.row-v").forEach((el) => {
+  if (el.closest(".lang,#sheet,#apps,#story")) return;
+  if (el.dataset.de) { tagged.push([el, el.innerHTML, el.dataset.de, true]); return; }
+  if (el.children.length === 0) {
+    const en = el.textContent.trim();
+    if (T[en]) tagged.push([el, en, T[en], false]);
+  }
+});
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  tagged.forEach(([el, en, de, html]) => { const v = l === "de" ? de : en; if (html) el.innerHTML = v; else el.textContent = v; });
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  renderGames();
+  try { localStorage.setItem("lang", l); } catch (e) {}
+}
+document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+try { if (localStorage.getItem("lang") === "de") setLang("de"); } catch (e) {}
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+</script>
+
+</body></html>
