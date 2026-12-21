@@ -568,6 +568,24 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
   #northstar .pisland{top:6px;height:15px}
   #northstar .phome{bottom:5px;height:3px}
 }
+/* case study under a game */
+.cs{display:grid;gap:16px;margin-top:48px;padding-top:36px;border-top:1px solid rgba(255,255,255,.12)}
+.cs h3{font-size:clamp(1.4rem,2.6vw,1.9rem);letter-spacing:-.02em;line-height:1.15;margin-top:30px}
+.cs p,.cs li{color:#d2d2d7;font-size:1.05rem;line-height:1.55;max-width:70ch}
+.cs ul,.cs ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.cs ul{list-style:disc}.cs ol{list-style:decimal}
+.cs li::marker{color:var(--c)}
+.cs b{color:var(--fg);font-weight:600}
+.cs .cs-note{max-width:none;padding:14px 18px;border-left:3px solid var(--c);border-radius:0 16px 16px 0;background:rgba(255,255,255,.06);color:var(--fg)}
+.cs-figs{margin:8px 0 4px}
+.cs-figs>div{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.cs-figs a{display:block;border-radius:16px;overflow:hidden;background:#111;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.cs-figs img{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cs-figs.one a{max-width:820px}
+.cs-figs.one img{aspect-ratio:auto;height:auto}
+.cs-figs figcaption{color:var(--grey);font-size:.9rem;margin-top:10px}
+@media (hover:hover){.cs-figs a:hover img{transform:scale(1.03)}}
+@media (max-width:700px){.cs-figs>div{grid-template-columns:1fr}.cs{margin-top:36px;padding-top:28px;padding-bottom:56px}}
 /* background videos never show the iPhone play button */
 video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-media-controls-panel,video:not([controls])::-webkit-media-controls-start-playback-button,video:not([controls])::-webkit-media-controls-overlay-play-button,video:not([controls])::-webkit-media-controls-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important;pointer-events:none!important}
 </style>
@@ -842,13 +860,99 @@ const info = {
   "Dress Code": { c: "#ff375f", clip: "assets/clips/dress-code.mp4", about: "You are the bouncer at a club. Every night the dress code changes, and you decide who gets in. Let the wrong guest through and you get caught." },
   "Hold It": { c: "#bf5af2", clip: "assets/clips/hold-it.mp4", about: "A wedding on the beach, and you have to hold it in. When the meter gets loud, let go fast for more points." },
   "Oktoberfest Gone Wrong": { c: "#ff9f0a", clip: "assets/clips/oktoberfest.mp4", about: "The big wheel has come loose and the fair is in chaos. Dodge the wagons, jump the barrels and grab the pretzels." },
-  "Jump Game": { c: "#0a84ff", clip: "assets/clips/jump.mp4", about: "A trampoline party show. Jump across hexagon platforms, over the rope and through a shooting range to qualify for the next round." },
+  "Jump Game": { c: "#0a84ff", clip: "assets/clips/jump.mp4", about: "An online party game show set in a neon trampoline park. Up to 8 players bounce through three rounds: an obstacle race, a giant jump rope over a ball pit, and a climb up a hot dog that a clown is slowly eating." },
   "Csongor Robbed the Florian Bank": { c: "#30d158", clip: "assets/clips/grand-theft.mp4", about: "A strategy game about robbing the Florian Bank: plan the job, crack the vault and escape by helicopter." },
   "Grand Theft of the Florian Bank": { c: "#ff453a", clip: "assets/clips/csongor.mp4", about: "A stealth game set in a bank. Sneak past the guards and stay out of their view." },
   "Ganga So": { c: "#64d2ff", clip: "assets/clips/ganga-so.mp4", about: "A boomer shooter where your guns are art. Your weapons are drawings and your bullets are paint." },
 };
 
+// Case studies: the process write-up shown under a game when you open it.
+//   h: heading, p: paragraph, ul/ol: lists, note: highlighted lesson, figs: pictures with an optional caption.
+//   **double stars** make text bold.
+const caseStudy = {
+  "Jump Game": [{"p":"Made in one week for the \"Game of the Week\" course at UE Germany. The prompt was **JUMP**. Online multiplayer was added the week after."},{"h":"My part"},{"ul":["Game design: the show format, the three rounds and the rules","Level design for all three rounds","Gameplay programming in Unity C#: movement, trampoline physics, obstacles, bots and procedural animation","Online multiplayer with Netcode for GameObjects and Unity Relay","Editor tools for building and testing levels faster","Playtesting and iterating on the feedback","Art direction (the 3D assets were made with Claude in Blender)"]},{"note":"**I learned** that a hidden rule feels like a bug. Most of my best changes came from watching players get confused, not from my own ideas."},{"figs":[{"src":"assets/jump/cover.jpg","alt":"The first round of JUMP!: a neon trampoline park with a clown cannon at the end"}],"cap":"The first round: a neon trampoline park with a clown cannon at the end."},{"h":"Making jumping the whole game"},{"p":"The prompt was \"jump\", so I set one rule for every round: **jumping has to be the main way you move**, not an extra button. I looked at real trampoline parks, and at Fall Guys and Stumble Guys for the party show format: short rounds, many players, and losing that is funny instead of frustrating."},{"p":"The first prototype was only about feel:"},{"ul":["hold-to-jump height","coyote time and jump buffering","trampolines that squash you down and then throw you up"]},{"figs":[{"src":"assets/jump/proto-track.jpg","alt":"First playable track in grey blockout"},{"src":"assets/jump/proto-grid.jpg","alt":"Prototype of the trampoline grid"},{"src":"assets/jump/proto-ball-pit.jpg","alt":"Prototype of the ball pit"}],"cap":"Day 1: the first playable blockout with the trampoline grid, ball pit and finish."},{"p":"In the first playtest, players thought the trampolines were broken. You only bounced high if you pressed jump at exactly the right moment, and nobody knew that. So I changed the rule:"},{"ul":["every trampoline always throws you to full height","**holding jump as you land** gives a **SUPER JUMP** on top"]},{"p":"Beginners have fun right away, and good players have something to master."},{"h":"Finding the look"},{"p":"The first art direction was a fast-food restaurant turned into a trampoline park. It was readable at first, but it leaned on a real brand, and the busy red and yellow hid the obstacles. I moved everything into a **dark hall with neon edges**. Every platform edge glows and danger is red, so players can read the course at a glance."},{"figs":[{"src":"assets/jump/proto-grid.jpg","alt":"The trampoline area as a blockout"},{"src":"assets/jump/look-fast-food.jpg","alt":"The same area in the dropped fast-food theme"},{"src":"assets/jump/look-neon.jpg","alt":"The same area in the final neon look"}],"cap":"The same trampoline area: blockout, the dropped fast-food theme, the neon version."},{"h":"Cutting and rebuilding rounds"},{"p":"**Bubble Bash** was my first final round: players pushed giant bubbles to knock each other off an arena. It worked, but it had nothing to do with jumping and testers found it slow, so I cut it."},{"p":"It was replaced by a **jump rope** round, which forces everyone to jump at the same moment. The rope speeds up and sometimes hangs at the top to break your rhythm."},{"figs":[{"src":"assets/jump/bubble-bash.jpg","alt":"Bubble Bash: players push giant bubbles in an arena"},{"src":"assets/jump/jump-rope.jpg","alt":"Jump Rope: two giant dolls swing a rope over a broken bridge"}],"cap":"Bubble Bash, built, tested and cut. Jump Rope, where two giant dolls swing a rope over a broken bridge."},{"p":"The final round, **Sky Climb**, took three versions:"},{"ol":["A tower eaten from the bottom. Players kept bumping their heads on the pads above, and the goal was unclear.","A hot dog sinking into a clown's mouth. Testers said the clown's tight lips looked inappropriate, the climb was too short, and one fall ended your game.","The final version, built from that feedback."]},{"ul":["the mouth became a **ball pit**, so falling is soft and funny","the climb is twice as tall","you can jump up through pads from below","you respawn on a deck with launch trampolines","the finish is a big golden ring"]},{"figs":[{"src":"assets/jump/sky-climb-v1.jpg","alt":"Sky Climb version 1: a tower eaten from the bottom"},{"src":"assets/jump/sky-climb-v2.jpg","alt":"Sky Climb version 2: a hot dog sinking into a clown's mouth"},{"src":"assets/jump/sky-climb-v3.jpg","alt":"Sky Climb final version with a ball pit at the bottom"}],"cap":"Sky Climb v1, v2 and the final version."},{"p":"The climb is generated by an editor script. It places about 100 pads and checks that every pad can be reached and nothing blocks your jump."},{"h":"Online multiplayer"},{"p":"A party game needs real people, so after the course I added online play."},{"ul":["**Joining:** one player hosts and gets a 6-letter code, friends join with it.","**Scoring:** everyone plays all 3 rounds, and places give points, so nobody sits out after round one.","**Controls:** each player moves their own character on their own laptop, so controls never wait for the internet.","**Fairness:** the host acts as the referee, with one shared countdown, the finishing places and the points."]},{"figs":[{"src":"assets/jump/online-lobby.jpg","alt":"Online lobby showing the party code"},{"src":"assets/jump/online-race.jpg","alt":"Two players racing side by side online"},{"src":"assets/jump/online-winner.jpg","alt":"Final scoreboard after an online match"}],"cap":"The lobby with the party code, two players racing side by side, and the final scoreboard."},{"p":"In the first test with my sister, a falling tile dropped on her screen but stayed on mine, so it looked like she walked on air. I made every tile tell all players when it is touched. I also put the moving obstacles on the host's clock, so the whole course is the same on every screen."},{"note":"**I learned** that in multiplayer, \"it works on my screen\" means nothing. Every moving thing has to agree on every screen, or players stop trusting the game."},{"h":"Tools"},{"p":"To build and balance levels quickly, I wrote editor tools:"},{"ul":["a **bot path** and **checkpoint** placer","an **obstacle placer**","a **level difficulty checker** that measures every gap against the real jump distance","a test menu that starts any round with one click"]},{"figs":[{"src":"assets/jump/editor-blockout.jpg","alt":"Early blockout in the Unity editor with checkpoints"}],"cap":"Early blockout in the Unity editor with checkpoints."},{"h":"The finished game"},{"figs":[{"src":"assets/jump/final-trampolines.jpg","alt":"Final game: the trampoline section"},{"src":"assets/jump/final-race.jpg","alt":"Final game: the obstacle race"},{"src":"assets/jump/final-jump-rope.jpg","alt":"Final game: the jump rope round"},{"src":"assets/jump/final-sky-climb.jpg","alt":"Final game: the Sky Climb round"}],"two":true}],
+};
+
 const T = {
+ "An online party game show set in a neon trampoline park. Up to 8 players bounce through three rounds: an obstacle race, a giant jump rope over a ball pit, and a climb up a hot dog that a clown is slowly eating.": "Eine Online-Party-Gameshow in einem Neon-Trampolinpark. Bis zu 8 Spieler hüpfen durch drei Runden: ein Hindernisrennen, ein riesiges Springseil über einem Bällebad und eine Kletterpartie an einem Hotdog hinauf, den ein Clown langsam auffrisst.",
+ "Made in one week for the \"Game of the Week\" course at UE Germany. The prompt was **JUMP**. Online multiplayer was added the week after.": "In einer Woche für den Kurs „Game of the Week“ an der UE Germany entstanden. Das Thema war **JUMP**. Der Online-Multiplayer kam in der Woche danach dazu.",
+ "My part": "Mein Anteil",
+ "Game design: the show format, the three rounds and the rules": "Game Design: das Showformat, die drei Runden und die Regeln",
+ "Level design for all three rounds": "Leveldesign für alle drei Runden",
+ "Gameplay programming in Unity C#: movement, trampoline physics, obstacles, bots and procedural animation": "Gameplay-Programmierung in Unity C#: Bewegung, Trampolinphysik, Hindernisse, Bots und prozedurale Animation",
+ "Online multiplayer with Netcode for GameObjects and Unity Relay": "Online-Multiplayer mit Netcode for GameObjects und Unity Relay",
+ "Editor tools for building and testing levels faster": "Editor-Tools, um Level schneller zu bauen und zu testen",
+ "Playtesting and iterating on the feedback": "Playtests und Überarbeitung anhand des Feedbacks",
+ "Art direction (the 3D assets were made with Claude in Blender)": "Art Direction (die 3D-Assets sind mit Claude in Blender entstanden)",
+ "**I learned** that a hidden rule feels like a bug. Most of my best changes came from watching players get confused, not from my own ideas.": "**Gelernt habe ich,** dass sich eine versteckte Regel wie ein Bug anfühlt. Die meisten meiner besten Änderungen kamen daher, dass ich verwirrten Spielern zugesehen habe, nicht aus meinen eigenen Ideen.",
+ "The first round of JUMP!: a neon trampoline park with a clown cannon at the end": "Die erste Runde von JUMP!: ein Neon-Trampolinpark mit einer Clownkanone am Ende",
+ "The first round: a neon trampoline park with a clown cannon at the end.": "Die erste Runde: ein Neon-Trampolinpark mit einer Clownkanone am Ende.",
+ "Making jumping the whole game": "Springen als ganzes Spiel",
+ "The prompt was \"jump\", so I set one rule for every round: **jumping has to be the main way you move**, not an extra button. I looked at real trampoline parks, and at Fall Guys and Stumble Guys for the party show format: short rounds, many players, and losing that is funny instead of frustrating.": "Das Thema war „jump“, also habe ich für jede Runde eine Regel festgelegt: **Springen muss die wichtigste Art der Fortbewegung sein**, kein zusätzlicher Knopf. Ich habe mir echte Trampolinparks angesehen, dazu Fall Guys und Stumble Guys für das Party-Show-Format: kurze Runden, viele Spieler, und Verlieren, das lustig statt frustrierend ist.",
+ "The first prototype was only about feel:": "Beim ersten Prototyp ging es nur ums Spielgefühl:",
+ "hold-to-jump height": "Sprunghöhe durch Gedrückthalten",
+ "coyote time and jump buffering": "Coyote Time und Jump Buffering",
+ "trampolines that squash you down and then throw you up": "Trampoline, die dich erst zusammendrücken und dann hochschleudern",
+ "First playable track in grey blockout": "Erste spielbare Strecke als graues Blockout",
+ "Prototype of the trampoline grid": "Prototyp des Trampolinfelds",
+ "Prototype of the ball pit": "Prototyp des Bällebads",
+ "Day 1: the first playable blockout with the trampoline grid, ball pit and finish.": "Tag 1: das erste spielbare Blockout mit Trampolinfeld, Bällebad und Ziel.",
+ "In the first playtest, players thought the trampolines were broken. You only bounced high if you pressed jump at exactly the right moment, and nobody knew that. So I changed the rule:": "Im ersten Playtest dachten die Spieler, die Trampoline seien kaputt. Man sprang nur hoch, wenn man genau im richtigen Moment die Sprungtaste drückte, und das wusste niemand. Also habe ich die Regel geändert:",
+ "every trampoline always throws you to full height": "jedes Trampolin schleudert dich immer auf volle Höhe",
+ "**holding jump as you land** gives a **SUPER JUMP** on top": "**Sprungtaste beim Landen halten** gibt obendrauf einen **SUPER JUMP**",
+ "Beginners have fun right away, and good players have something to master.": "Anfänger haben sofort Spaß, und gute Spieler haben etwas zu meistern.",
+ "Finding the look": "Den Look finden",
+ "The first art direction was a fast-food restaurant turned into a trampoline park. It was readable at first, but it leaned on a real brand, and the busy red and yellow hid the obstacles. I moved everything into a **dark hall with neon edges**. Every platform edge glows and danger is red, so players can read the course at a glance.": "Die erste Art Direction war ein Fast-Food-Restaurant, das zum Trampolinpark wird. Das war zunächst gut lesbar, lehnte sich aber an eine echte Marke an, und das unruhige Rot und Gelb verdeckte die Hindernisse. Ich habe alles in eine **dunkle Halle mit Neonkanten** verlegt. Jede Plattformkante leuchtet und Gefahr ist rot, sodass Spieler die Strecke auf einen Blick lesen können.",
+ "The trampoline area as a blockout": "Der Trampolinbereich als Blockout",
+ "The same area in the dropped fast-food theme": "Derselbe Bereich im verworfenen Fast-Food-Look",
+ "The same area in the final neon look": "Derselbe Bereich im finalen Neon-Look",
+ "The same trampoline area: blockout, the dropped fast-food theme, the neon version.": "Derselbe Trampolinbereich: Blockout, der verworfene Fast-Food-Look, die Neon-Version.",
+ "Cutting and rebuilding rounds": "Runden streichen und neu bauen",
+ "**Bubble Bash** was my first final round: players pushed giant bubbles to knock each other off an arena. It worked, but it had nothing to do with jumping and testers found it slow, so I cut it.": "**Bubble Bash** war meine erste Finalrunde: Spieler schoben riesige Blasen, um sich gegenseitig aus einer Arena zu stoßen. Es funktionierte, hatte aber nichts mit Springen zu tun, und die Tester fanden es langsam, also habe ich es gestrichen.",
+ "It was replaced by a **jump rope** round, which forces everyone to jump at the same moment. The rope speeds up and sometimes hangs at the top to break your rhythm.": "Ersetzt wurde es durch eine **Springseil**-Runde, die alle zwingt, im selben Moment zu springen. Das Seil wird schneller und bleibt manchmal oben hängen, um deinen Rhythmus zu brechen.",
+ "Bubble Bash: players push giant bubbles in an arena": "Bubble Bash: Spieler schieben riesige Blasen in einer Arena",
+ "Jump Rope: two giant dolls swing a rope over a broken bridge": "Springseil: zwei riesige Puppen schwingen ein Seil über einer kaputten Brücke",
+ "Bubble Bash, built, tested and cut. Jump Rope, where two giant dolls swing a rope over a broken bridge.": "Bubble Bash: gebaut, getestet und gestrichen. Springseil: zwei riesige Puppen schwingen ein Seil über einer kaputten Brücke.",
+ "The final round, **Sky Climb**, took three versions:": "Die Finalrunde, **Sky Climb**, brauchte drei Versionen:",
+ "A tower eaten from the bottom. Players kept bumping their heads on the pads above, and the goal was unclear.": "Ein Turm, der von unten aufgefressen wird. Spieler stießen sich ständig den Kopf an den Plattformen darüber, und das Ziel war unklar.",
+ "A hot dog sinking into a clown's mouth. Testers said the clown's tight lips looked inappropriate, the climb was too short, and one fall ended your game.": "Ein Hotdog, der im Mund eines Clowns versinkt. Die Tester sagten, die engen Lippen des Clowns wirkten unpassend, die Kletterstrecke sei zu kurz, und ein einziger Sturz beendete das Spiel.",
+ "The final version, built from that feedback.": "Die finale Version, gebaut aus diesem Feedback.",
+ "the mouth became a **ball pit**, so falling is soft and funny": "der Mund wurde zum **Bällebad**, damit Fallen weich und lustig ist",
+ "the climb is twice as tall": "die Kletterstrecke ist doppelt so hoch",
+ "you can jump up through pads from below": "man kann von unten durch Plattformen hindurch nach oben springen",
+ "you respawn on a deck with launch trampolines": "man startet auf einem Deck mit Starttrampolinen neu",
+ "the finish is a big golden ring": "das Ziel ist ein großer goldener Ring",
+ "Sky Climb version 1: a tower eaten from the bottom": "Sky Climb Version 1: ein Turm, der von unten aufgefressen wird",
+ "Sky Climb version 2: a hot dog sinking into a clown's mouth": "Sky Climb Version 2: ein Hotdog, der im Mund eines Clowns versinkt",
+ "Sky Climb final version with a ball pit at the bottom": "Sky Climb in der finalen Version mit Bällebad am Boden",
+ "Sky Climb v1, v2 and the final version.": "Sky Climb v1, v2 und die finale Version.",
+ "The climb is generated by an editor script. It places about 100 pads and checks that every pad can be reached and nothing blocks your jump.": "Die Kletterstrecke wird von einem Editor-Skript erzeugt. Es platziert etwa 100 Plattformen und prüft, dass jede erreichbar ist und nichts den Sprung blockiert.",
+ "Online multiplayer": "Online-Multiplayer",
+ "A party game needs real people, so after the course I added online play.": "Ein Partyspiel braucht echte Menschen, also habe ich nach dem Kurs einen Online-Modus ergänzt.",
+ "**Joining:** one player hosts and gets a 6-letter code, friends join with it.": "**Beitreten:** Ein Spieler hostet und bekommt einen 6-stelligen Code, Freunde treten damit bei.",
+ "**Scoring:** everyone plays all 3 rounds, and places give points, so nobody sits out after round one.": "**Wertung:** Alle spielen alle 3 Runden, und Platzierungen geben Punkte, sodass niemand nach Runde eins zuschauen muss.",
+ "**Controls:** each player moves their own character on their own laptop, so controls never wait for the internet.": "**Steuerung:** Jeder Spieler bewegt seine eigene Figur auf seinem eigenen Laptop, die Steuerung wartet also nie aufs Internet.",
+ "**Fairness:** the host acts as the referee, with one shared countdown, the finishing places and the points.": "**Fairness:** Der Host ist der Schiedsrichter, mit einem gemeinsamen Countdown, den Platzierungen und den Punkten.",
+ "Online lobby showing the party code": "Online-Lobby mit dem Party-Code",
+ "Two players racing side by side online": "Zwei Spieler im Online-Rennen nebeneinander",
+ "Final scoreboard after an online match": "Endstand nach einem Online-Spiel",
+ "The lobby with the party code, two players racing side by side, and the final scoreboard.": "Die Lobby mit dem Party-Code, zwei Spieler im Rennen nebeneinander und der Endstand.",
+ "In the first test with my sister, a falling tile dropped on her screen but stayed on mine, so it looked like she walked on air. I made every tile tell all players when it is touched. I also put the moving obstacles on the host's clock, so the whole course is the same on every screen.": "Im ersten Test mit meiner Schwester fiel eine Kachel auf ihrem Bildschirm herunter, blieb auf meinem aber liegen, sodass es aussah, als würde sie durch die Luft laufen. Jetzt meldet jede Kachel allen Spielern, wenn sie berührt wird. Außerdem laufen die beweglichen Hindernisse nach der Uhr des Hosts, damit die ganze Strecke auf jedem Bildschirm gleich ist.",
+ "**I learned** that in multiplayer, \"it works on my screen\" means nothing. Every moving thing has to agree on every screen, or players stop trusting the game.": "**Gelernt habe ich,** dass „bei mir funktioniert es“ im Multiplayer nichts bedeutet. Alles, was sich bewegt, muss auf jedem Bildschirm übereinstimmen, sonst vertrauen die Spieler dem Spiel nicht mehr.",
+ "Tools": "Tools",
+ "To build and balance levels quickly, I wrote editor tools:": "Um Level schnell zu bauen und auszubalancieren, habe ich Editor-Tools geschrieben:",
+ "a **bot path** and **checkpoint** placer": "ein Tool zum Platzieren von **Bot-Pfaden** und **Checkpoints**",
+ "an **obstacle placer**": "ein Tool zum **Platzieren von Hindernissen**",
+ "a **level difficulty checker** that measures every gap against the real jump distance": "ein **Schwierigkeits-Checker**, der jede Lücke an der echten Sprungweite misst",
+ "a test menu that starts any round with one click": "ein Testmenü, das jede Runde mit einem Klick startet",
+ "Early blockout in the Unity editor with checkpoints": "Frühes Blockout im Unity-Editor mit Checkpoints",
+ "Early blockout in the Unity editor with checkpoints.": "Frühes Blockout im Unity-Editor mit Checkpoints.",
+ "The finished game": "Das fertige Spiel",
+ "Final game: the trampoline section": "Fertiges Spiel: der Trampolinabschnitt",
+ "Final game: the obstacle race": "Fertiges Spiel: das Hindernisrennen",
+ "Final game: the jump rope round": "Fertiges Spiel: die Springseil-Runde",
+ "Final game: the Sky Climb round": "Fertiges Spiel: die Sky-Climb-Runde",
+ "How I made it": "So ist es entstanden",
  "Games": "Spiele",
  "Projects": "Projekte",
  "Studies": "Studium",
@@ -1040,7 +1144,6 @@ const T = {
  "In your browser, on itch.io": "Im Browser, auf itch.io",
  "A wedding on the beach, and you have to hold it in. When the meter gets loud, let go fast for more points.": "Eine Hochzeit am Strand, und du musst es verkneifen. Wenn die Anzeige laut wird, lass schnell los für mehr Punkte.",
  "The big wheel has come loose and the fair is in chaos. Dodge the wagons, jump the barrels and grab the pretzels.": "Das Riesenrad hat sich gelöst und das Fest versinkt im Chaos. Weiche den Wagen aus, spring über die Fässer und schnapp dir die Brezeln.",
- "A trampoline party show. Jump across hexagon platforms, over the rope and through a shooting range to qualify for the next round.": "Eine Trampolin-Partyshow. Spring über Sechseck-Plattformen, übers Seil und durch eine Schießbude, um dich für die nächste Runde zu qualifizieren.",
  "A stealth game set in a bank. Sneak past the guards and stay out of their view.": "Ein Schleichspiel in einer Bank. Schleiche an den Wachen vorbei und bleib außerhalb ihres Blickfelds.",
  "A strategy game about robbing the Florian Bank: plan the job, crack the vault and escape by helicopter.": "Ein Strategiespiel über den Raub der Florian Bank: plane den Coup, knack den Tresor und fliehe per Hubschrauber.",
  "A boomer shooter where your guns are art. Your weapons are drawings and your bullets are paint.": "Ein Boomer-Shooter, in dem deine Waffen Kunst sind. Deine Waffen sind Zeichnungen und deine Kugeln sind Farbe.",
@@ -1326,6 +1429,21 @@ function bindCard(a) {
   }
 }
 
+const csBold = (x) => tr(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function renderCase(title, c) {
+  const blocks = caseStudy[title];
+  if (!blocks) return "";
+  return `<section class="cs" style="--c:${c}"><span class="skind">${tr("How I made it")}</span>` + blocks.map((b) => {
+    if (b.h) return `<h3>${csBold(b.h)}</h3>`;
+    if (b.p) return `<p>${csBold(b.p)}</p>`;
+    if (b.note) return `<p class="cs-note">${csBold(b.note)}</p>`;
+    if (b.ul) return `<ul>${b.ul.map((x) => `<li>${csBold(x)}</li>`).join("")}</ul>`;
+    if (b.ol) return `<ol>${b.ol.map((x) => `<li>${csBold(x)}</li>`).join("")}</ol>`;
+    if (b.figs) return `<figure class="cs-figs${b.figs.length === 1 ? " one" : ""}" style="--n:${b.two ? 2 : b.figs.length}"><div>${b.figs.map((f) => `<a href="${f.src}" target="_blank" rel="noopener"><img src="${f.src}" alt="${tr(f.alt).replace(/"/g, "&quot;")}" loading="lazy"></a>`).join("")}</div>${b.cap ? `<figcaption>${csBold(b.cap)}</figcaption>` : ""}</figure>`;
+    return "";
+  }).join("") + "</section>";
+}
+
 const story = document.getElementById("story");
 const storyBody = document.getElementById("story-body");
 let storyIdx = 0;
@@ -1346,7 +1464,7 @@ function openStory(i) {
         <div class="row"><span class="row-t">${tr("Where")}</span><span class="row-v">${tr("In your browser, on itch.io")}</span></div>
       </div>
       <div class="sact"><a class="btn btn-blue" href="${g.url}" target="_blank" rel="noopener">${tr("Play on itch.io")}</a></div>
-    </div>`;
+    </div>${renderCase(g.title, gi.c || "#0a84ff")}`;
   if (!story.open) { document.documentElement.style.overflow = "hidden"; story.showModal(); }
   story.scrollTop = 0;
 }
