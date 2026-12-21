@@ -535,6 +535,20 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 @media (max-width:760px) and (orientation:portrait) and (prefers-reduced-motion:reduce){
   .hero{background:#000 url(assets/reel-poster.jpg) top center/100% auto no-repeat!important;padding-top:56.25vw!important}
 }
+/* laptops and tablets: the whole video sits under the bar, with the name and buttons in one row beneath it */
+@media (min-width:761px),(orientation:landscape){
+  .hero{--hv:min(100svh - 150px,56.25vw);min-height:0!important;display:block!important;background:#000}
+  .hero::before{display:none}
+  .hero-vid{position:relative!important;inset:auto!important;display:block;margin:0 auto;width:auto!important;max-width:100%;height:var(--hv)!important;aspect-ratio:16/9;object-fit:contain!important;z-index:0!important;transform-origin:50% 50%}
+  .hero-shade{display:none}
+  .hero .hero-in{position:relative;z-index:1;max-width:max(calc(var(--hv)*16/9),min(100%,720px));padding-top:16px!important;padding-bottom:18px!important}
+  .hero .hero-in>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+  .hero h1{margin:0!important}
+  .hero .actions{margin-left:auto!important}
+}
+@media (min-width:761px) and (prefers-reduced-motion:reduce),(orientation:landscape) and (prefers-reduced-motion:reduce){
+  .hero{background:#000 url(assets/reel-poster.jpg) top center/auto var(--hv) no-repeat!important;padding-top:var(--hv)!important}
+}
 /* top bar: name, language and Contact stay on one row */
 @media (max-width:480px){
   .nav-in{gap:8px 10px}
@@ -607,7 +621,6 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
         </div>
         <div class="hact">
           <a class="btn btn-blue" href="mailto:omar.ossama7@gmail.com">Email me</a>
-          <a class="btn btn-grey" href="assets/Omar-Mohamed-Portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a>
         </div>
       </div>
     </div>
@@ -1022,7 +1035,6 @@ const T = {
  "Open to a game design internship from March 2027": "Offen für ein Game-Design-Praktikum ab März 2027",
  "Berlin preferred": "Am liebsten in Berlin",
  "Email me": "Schreib mir",
- "Portfolio PDF": "Portfolio als PDF",
  "Hover to play": "Drüberfahren zum Abspielen",
  "Open": "Öffnen",
  "Play on itch.io": "Auf itch.io spielen",
