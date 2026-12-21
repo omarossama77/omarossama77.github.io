@@ -585,7 +585,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .clawd .cl-chute,.clawd .cl-jet{display:none}
 .clawd.chute .cl-chute,.clawd.jet .cl-jet{display:block}
 .clawd .cl-str{fill:none;stroke:#f5f5f7;stroke-width:.24;shape-rendering:auto}
-.clawd .cl-ice{display:none}
+.clawd .cl-ice,.clawd .cl-surf{display:none}
+.clawd.surf .cl-surf{display:block}
+.clawd .cl-board{fill:#ffd60a}.clawd .cl-stripe{fill:#ff453a}.clawd .cl-wave{fill:#0a84ff}.clawd .cl-foam{fill:#e8f4ff}
+.clawd.surf .cl-a,.clawd.surf .cl-b{animation:none}
+.clawd.surf .cl-a rect,.clawd.surf .cl-b rect{height:1.6px}
+.clawd.surf svg{transform:rotate(var(--lean,0deg));transform-origin:50% 100%}
+.clawd.surf.idle .cl-wave,.clawd.surf.idle .cl-foam{display:none}
 .clawd.ice .cl-ice{display:block}
 .clawd .cl-boot{fill:#d4d4cc}.clawd .cl-blade{fill:#a9a9a1}
 .clawd .cl-hat-d{fill:#28437d}.clawd .cl-hat-l{fill:#6c96e0}
@@ -803,7 +809,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
           <div class="sk"><div class="sk-top"><span class="sk-n">UI and UX design</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:70%"></i></div></div>
           <div class="sk"><div class="sk-top"><span class="sk-n">Apps and 3D on the web</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:66%"></i></div></div>
           <p class="sk-h">Tools and Technologies</p>
-          <div class="sk sk-t"><span class="skico"><svg class="claude-mark" viewBox="0 0 248 248" role="img" aria-label="Claude logo"><path d="M52.4285 162.873L98.7844 136.879L99.5485 134.602L98.7844 133.334H96.4921L88.7237 132.862L62.2346 132.153L39.3113 131.207L17.0249 130.026L11.4214 128.844L6.2 121.873L6.7094 118.447L11.4214 115.257L18.171 115.847L33.0711 116.911L55.485 118.447L71.6586 119.392L95.728 121.873H99.5485L100.058 120.337L98.7844 119.392L97.7656 118.447L74.5877 102.732L49.4995 86.1905L36.3823 76.62L29.3779 71.7757L25.8121 67.2858L24.2839 57.3608L30.6515 50.2716L39.3113 50.8623L41.4763 51.4531L50.2636 58.1879L68.9842 72.7209L93.4357 90.6804L97.0015 93.6343L98.4374 92.6652L98.6571 91.9801L97.0015 89.2625L83.757 65.2772L69.621 40.8192L63.2534 30.6579L61.5978 24.632C60.9565 22.1032 60.579 20.0111 60.579 17.4246L67.8381 7.49965L71.9133 6.19995L81.7193 7.49965L85.7946 11.0443L91.9074 24.9865L101.714 46.8451L116.996 76.62L121.453 85.4816L123.873 93.6343L124.764 96.1155H126.292V94.6976L127.566 77.9197L129.858 57.3608L132.15 30.8942L132.915 23.4505L136.608 14.4708L143.994 9.62643L149.725 12.344L154.437 19.0788L153.8 23.4505L150.998 41.6463L145.522 70.1215L141.957 89.2625H143.994L146.414 86.7813L156.093 74.0206L172.266 53.698L179.398 45.6635L187.803 36.802L193.152 32.5484H203.34L210.726 43.6549L207.415 55.1159L196.972 68.3492L188.312 79.5739L175.896 96.2095L168.191 109.585L168.882 110.689L170.738 110.53L198.755 104.504L213.91 101.787L231.994 98.7149L240.144 102.496L241.036 106.395L237.852 114.311L218.495 119.037L195.826 123.645L162.07 131.592L161.696 131.893L162.137 132.547L177.36 133.925L183.855 134.279H199.774L229.447 136.524L237.215 141.605L241.8 147.867L241.036 152.711L229.065 158.737L213.019 154.956L175.45 145.977L162.587 142.787H160.805V143.85L171.502 154.366L191.242 172.089L215.82 195.011L217.094 200.682L213.91 205.172L210.599 204.699L188.949 188.394L180.544 181.069L161.696 165.118H160.422V166.772L164.752 173.152L187.803 207.771L188.949 218.405L187.294 221.832L181.308 223.959L174.813 222.777L161.187 203.754L147.305 182.486L136.098 163.345L134.745 164.2L128.075 235.42L125.019 239.082L117.887 241.8L111.902 237.31L108.718 229.984L111.902 215.452L115.722 196.547L118.779 181.541L121.58 162.873L123.291 156.636L123.14 156.219L121.773 156.449L107.699 175.752L86.304 204.699L69.3663 222.777L65.291 224.431L58.2867 220.768L58.9235 214.27L62.8713 208.48L86.304 178.705L100.44 160.155L109.551 149.507L109.462 147.967L108.959 147.924L46.6977 188.512L35.6182 189.93L30.7788 185.44L31.4156 178.115L33.7079 175.752L52.4285 162.873Z"/></svg></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Claude Code</span><span class="clawd-track"><span class="clawd" aria-hidden="true"><span class="clawd-in"><svg viewBox="0 0 12 8" shape-rendering="crispEdges"><g class="cl-chute"><path class="cl-str" d="M-2.6 -9L2.6 0M6 -11V0M14.6 -9L9.4 0"/><path class="cl-can" d="M-3.4 -9Q6 -22 15.4 -9Z"/><path class="cl-can2" d="M2.8 -9Q6 -20.5 9.2 -9Z"/></g><g class="cl-jet"><rect class="cl-tank" x="-1.3" y="1" width="1.3" height="4.6"/><rect class="cl-tank" x="12" y="1" width="1.3" height="4.6"/><g class="cl-flame"><path d="M-1.3 5.6h1.3l-.65 4.4z"/><path d="M12 5.6h1.3l-.65 4.4z"/></g><g class="cl-flame cl-flame2"><path d="M-1 5.6h.7l-.35 2.4z"/><path d="M12.3 5.6h.7l-.35 2.4z"/></g></g><g class="cl-a"><rect x="2" y="6" width="1" height="2"/><rect x="7" y="6" width="1" height="2"/></g><g class="cl-b"><rect x="4" y="6" width="1" height="2"/><rect class="cl-sh" x="9" y="6" width="1" height="2"/></g><rect x="2" y="0" width="8" height="6"/><rect x="0" y="2" width="12" height="2"/><rect class="cl-sh" x="9" y="0" width="1" height="6"/><rect class="cl-sh" x="11" y="2" width="1" height="2"/><g class="cl-eyes"><rect x="2" y="1" width="1.15" height="1"/><rect x="7" y="1" width="1" height="1"/></g><g class="cl-ice"><path class="cl-boot" d="M2 6.85h1.15v.9H2zM4 6.85h1.1v.9H4zM7 6.85h1.1v.9H7zM9 6.85h1v.9H9z"/><path class="cl-blade" d="M1 7.3h.5v.4h4.1v.6H1.5v-.4H1zM6 7.3h.5v.4h4v.6H6.5v-.4H6z"/><g class="cl-hat"><path class="cl-hat-d" d="M1.5 .95V-1H2V-1.5H2.5V-2H3.5V-2.5H4V-3H4.5V-3.5H5.5V-4H8V-5H8.5V-5.5H9V-6H9.5V-5.5H11V-5H11.5V-3H11V-2.5H10.5V1.4H10V.4H6.5V0H2.5V.95Z"/><path class="cl-hat-l" d="M3.15 -2H4.7V-.5H3.15ZM5.15 -2H7.6V-1H7V-.5H5.15ZM7.6 -1.5H9V0H7.6ZM2 -.95H2.5V0H2ZM9.6 -.95H10V-.1H9.6ZM4.6 -3.1H5.6V-3.6H6.5V-2.5H4.6ZM7 -3H8.5V-2H7ZM8.5 -5.1H9V-5.6H9.6V-4.1H8.5ZM10 -5H10.5V-4.5H10Z"/></g></g></svg></span></span></span><span class="sk-l">Expert</span></div><div class="sk-bar"><i style="--v:95%"></i></div></div></div>
+          <div class="sk sk-t"><span class="skico"><svg class="claude-mark" viewBox="0 0 248 248" role="img" aria-label="Claude logo"><path d="M52.4285 162.873L98.7844 136.879L99.5485 134.602L98.7844 133.334H96.4921L88.7237 132.862L62.2346 132.153L39.3113 131.207L17.0249 130.026L11.4214 128.844L6.2 121.873L6.7094 118.447L11.4214 115.257L18.171 115.847L33.0711 116.911L55.485 118.447L71.6586 119.392L95.728 121.873H99.5485L100.058 120.337L98.7844 119.392L97.7656 118.447L74.5877 102.732L49.4995 86.1905L36.3823 76.62L29.3779 71.7757L25.8121 67.2858L24.2839 57.3608L30.6515 50.2716L39.3113 50.8623L41.4763 51.4531L50.2636 58.1879L68.9842 72.7209L93.4357 90.6804L97.0015 93.6343L98.4374 92.6652L98.6571 91.9801L97.0015 89.2625L83.757 65.2772L69.621 40.8192L63.2534 30.6579L61.5978 24.632C60.9565 22.1032 60.579 20.0111 60.579 17.4246L67.8381 7.49965L71.9133 6.19995L81.7193 7.49965L85.7946 11.0443L91.9074 24.9865L101.714 46.8451L116.996 76.62L121.453 85.4816L123.873 93.6343L124.764 96.1155H126.292V94.6976L127.566 77.9197L129.858 57.3608L132.15 30.8942L132.915 23.4505L136.608 14.4708L143.994 9.62643L149.725 12.344L154.437 19.0788L153.8 23.4505L150.998 41.6463L145.522 70.1215L141.957 89.2625H143.994L146.414 86.7813L156.093 74.0206L172.266 53.698L179.398 45.6635L187.803 36.802L193.152 32.5484H203.34L210.726 43.6549L207.415 55.1159L196.972 68.3492L188.312 79.5739L175.896 96.2095L168.191 109.585L168.882 110.689L170.738 110.53L198.755 104.504L213.91 101.787L231.994 98.7149L240.144 102.496L241.036 106.395L237.852 114.311L218.495 119.037L195.826 123.645L162.07 131.592L161.696 131.893L162.137 132.547L177.36 133.925L183.855 134.279H199.774L229.447 136.524L237.215 141.605L241.8 147.867L241.036 152.711L229.065 158.737L213.019 154.956L175.45 145.977L162.587 142.787H160.805V143.85L171.502 154.366L191.242 172.089L215.82 195.011L217.094 200.682L213.91 205.172L210.599 204.699L188.949 188.394L180.544 181.069L161.696 165.118H160.422V166.772L164.752 173.152L187.803 207.771L188.949 218.405L187.294 221.832L181.308 223.959L174.813 222.777L161.187 203.754L147.305 182.486L136.098 163.345L134.745 164.2L128.075 235.42L125.019 239.082L117.887 241.8L111.902 237.31L108.718 229.984L111.902 215.452L115.722 196.547L118.779 181.541L121.58 162.873L123.291 156.636L123.14 156.219L121.773 156.449L107.699 175.752L86.304 204.699L69.3663 222.777L65.291 224.431L58.2867 220.768L58.9235 214.27L62.8713 208.48L86.304 178.705L100.44 160.155L109.551 149.507L109.462 147.967L108.959 147.924L46.6977 188.512L35.6182 189.93L30.7788 185.44L31.4156 178.115L33.7079 175.752L52.4285 162.873Z"/></svg></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Claude Code</span><span class="clawd-track"><span class="clawd" aria-hidden="true"><span class="clawd-in"><svg viewBox="0 0 12 8" shape-rendering="crispEdges"><g class="cl-chute"><path class="cl-str" d="M-2.6 -9L2.6 0M6 -11V0M14.6 -9L9.4 0"/><path class="cl-can" d="M-3.4 -9Q6 -22 15.4 -9Z"/><path class="cl-can2" d="M2.8 -9Q6 -20.5 9.2 -9Z"/></g><g class="cl-jet"><rect class="cl-tank" x="-1.3" y="1" width="1.3" height="4.6"/><rect class="cl-tank" x="12" y="1" width="1.3" height="4.6"/><g class="cl-flame"><path d="M-1.3 5.6h1.3l-.65 4.4z"/><path d="M12 5.6h1.3l-.65 4.4z"/></g><g class="cl-flame cl-flame2"><path d="M-1 5.6h.7l-.35 2.4z"/><path d="M12.3 5.6h.7l-.35 2.4z"/></g></g><g class="cl-a"><rect x="2" y="6" width="1" height="2"/><rect x="7" y="6" width="1" height="2"/></g><g class="cl-b"><rect x="4" y="6" width="1" height="2"/><rect class="cl-sh" x="9" y="6" width="1" height="2"/></g><rect x="2" y="0" width="8" height="6"/><rect x="0" y="2" width="12" height="2"/><rect class="cl-sh" x="9" y="0" width="1" height="6"/><rect class="cl-sh" x="11" y="2" width="1" height="2"/><g class="cl-eyes"><rect x="2" y="1" width="1.15" height="1"/><rect x="7" y="1" width="1" height="1"/></g><g class="cl-surf"><path class="cl-wave" d="M9.5 8.7V8H10.5V7H11.5V6H12.5V5H14.5V5.5H15.5V6.5H16V8.7Z"/><path class="cl-foam" d="M12.5 5H14.5V5.5H13.5V6H12.5ZM11.5 6H12V6.6H11.5ZM15 6.5H15.5V7H15Z"/><path class="cl-board" d="M-3.4 7.3H-2.6V7.6H13V8H14V8.4H13V8.8H-1.6V8.4H-2.6V8H-3.4Z"/><path class="cl-stripe" d="M-1.6 8.1H13V8.4H-1.6Z"/></g><g class="cl-ice"><path class="cl-boot" d="M2 6.85h1.15v.9H2zM4 6.85h1.1v.9H4zM7 6.85h1.1v.9H7zM9 6.85h1v.9H9z"/><path class="cl-blade" d="M1 7.3h.5v.4h4.1v.6H1.5v-.4H1zM6 7.3h.5v.4h4v.6H6.5v-.4H6z"/><g class="cl-hat"><path class="cl-hat-d" d="M1.5 .95V-1H2V-1.5H2.5V-2H3.5V-2.5H4V-3H4.5V-3.5H5.5V-4H8V-5H8.5V-5.5H9V-6H9.5V-5.5H11V-5H11.5V-3H11V-2.5H10.5V1.4H10V.4H6.5V0H2.5V.95Z"/><path class="cl-hat-l" d="M3.15 -2H4.7V-.5H3.15ZM5.15 -2H7.6V-1H7V-.5H5.15ZM7.6 -1.5H9V0H7.6ZM2 -.95H2.5V0H2ZM9.6 -.95H10V-.1H9.6ZM4.6 -3.1H5.6V-3.6H6.5V-2.5H4.6ZM7 -3H8.5V-2H7ZM8.5 -5.1H9V-5.6H9.6V-4.1H8.5ZM10 -5H10.5V-4.5H10Z"/></g></g></svg></span></span></span><span class="sk-l">Expert</span></div><div class="sk-bar"><i style="--v:95%"></i></div></div></div>
           <div class="sk sk-t"><span class="skico" data-logo="cube"><img src="assets/logos/unity.png" alt="Unity logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Unity</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:85%"></i></div></div></div>
           <div class="sk sk-t"><span class="skico" data-logo="branch"><img src="assets/logos/git.png" alt="Git logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Git</span><span class="sk-l">Confident</span></div><div class="sk-bar"><i style="--v:70%"></i></div></div></div>
           <div class="sk sk-t"><span class="skico" data-logo="bone"><img src="assets/logos/maya.png" alt="Autodesk Maya logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Maya</span><span class="sk-l">Learning</span></div><div class="sk-bar"><i style="--v:35%"></i></div></div></div>
@@ -1594,10 +1600,7 @@ document.addEventListener("keydown", (e) => {
 
 // Claude mascot: he walks along whatever he stands on. Drag him anywhere on the page and let go:
 // pulled up, he parachutes down to the next thing below him; pulled down, he jetpacks up to the next thing above.
-(function () {
-  const c = document.querySelector(".clawd");
-  const home = c && c.closest(".sk") && c.closest(".sk").querySelector(".sk-bar");
-  if (!c || !home) return;
+function clawdMascot(c, home, gear) {
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const LEDGES = ".sk-bar,.gcard,.pcard,.hire-in,.phone,.al-vid";
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1641,8 +1644,11 @@ document.addEventListener("keydown", (e) => {
         }
         x = clamp(x, s.l, s.r); y = s.y;
         c.classList.toggle("idle", resting);
-        c.classList.toggle("ice", ice);
-        c.style.setProperty("--lean", (ice && !resting ? -9 : 0) + "deg");
+        c.classList.toggle(gear, ice);
+        // the skater leans into the glide; the surfer rocks and bobs on the wave
+        const surfing = ice && gear === "surf" && !reduce;
+        c.style.setProperty("--lean", (surfing ? Math.sin(t / 240) * 7 - 3 : ice && !resting ? -9 : 0) + "deg");
+        if (surfing) y -= 1.5 + Math.sin(t / 240 + 1.2) * 1.5;
         c.style.setProperty("--face", dir > 0 ? -1 : 1);
         if (ice && !resting && !document.hidden && t > nextShard) {
           nextShard = t + 45;
@@ -1651,7 +1657,7 @@ document.addEventListener("keydown", (e) => {
             d.className = "cl-shard";
             const sz = 2 + Math.round(Math.random() * 2), px = x - dir * (W() * .34), py = y - 2;
             d.style.width = d.style.height = sz + "px";
-            if (Math.random() < .35) d.style.background = "#8fc4ff";
+            d.style.background = gear === "surf" ? (Math.random() < .5 ? "#64d2ff" : "#0a84ff") : Math.random() < .35 ? "#8fc4ff" : "#dff0ff";
             document.body.appendChild(d);
             const a = d.animate ? d.animate(
               [{ transform: `translate(${px}px,${py}px)`, opacity: 1 }, { transform: `translate(${px - dir * (10 + Math.random() * 26)}px,${py - 3 - Math.random() * 15}px)`, opacity: 0 }],
@@ -1659,7 +1665,7 @@ document.addEventListener("keydown", (e) => {
             if (a) a.onfinish = () => d.remove(); else d.remove();
           }
         }
-        place(x, y);
+        place(x, y); y = s.y;
       }
     } else if (mode === "held") {
       // near the top or bottom edge of the window the page scrolls with him
@@ -1686,7 +1692,7 @@ document.addEventListener("keydown", (e) => {
   c.addEventListener("pointerdown", (e) => {
     hold = { cx: e.clientX, cy: e.clientY, ox: x - (e.clientX + window.scrollX), oy: y - (e.clientY + window.scrollY), y0: y };
     mode = "held"; fly = null;
-    c.classList.remove("chute", "jet", "idle", "ice");
+    c.classList.remove("chute", "jet", "idle", gear);
     c.classList.add("held");
     try { c.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
@@ -1712,6 +1718,18 @@ document.addEventListener("keydown", (e) => {
   };
   c.addEventListener("pointerup", drop);
   c.addEventListener("pointercancel", drop);
+}
+(function () {
+  const skater = document.querySelector(".clawd");
+  const row = skater && skater.closest(".sk");
+  if (!row) return;
+  const surfer = skater.cloneNode(true);
+  // the surfer starts on the blue bar with the most open room between its name and its level
+  const room = (bar) => { const sk = bar.closest(".sk"), n = sk.querySelector(".sk-n"), l = sk.querySelector(".sk-l"); return n && l ? l.getBoundingClientRect().left - n.getBoundingClientRect().right : 0; };
+  const bars = [...document.querySelectorAll(".skills:not(.langs) .sk:not(.sk-t) .sk-bar")];
+  const surfHome = bars.sort((a, b) => room(b) - room(a))[0];
+  clawdMascot(skater, row.querySelector(".sk-bar"), "ice");
+  if (surfHome) clawdMascot(surfer, surfHome, "surf");
 })();
 
 // ALPNST: plays like a GIF, but rests while it is off screen so scrolling stays smooth
