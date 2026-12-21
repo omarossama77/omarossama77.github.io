@@ -568,19 +568,18 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
   #northstar .pisland{top:6px;height:15px}
   #northstar .phome{bottom:5px;height:3px}
 }
-/* the little Claude mascot that walks along the Claude Code skill; drag it up or down and let go */
+/* the little Claude mascot: he walks along whatever he is standing on, and you can drag him anywhere on the page */
 .skico svg.claude-mark{width:64%;height:64%;stroke:none;fill:#D97757}
-.sk-t:has(.clawd){position:relative;z-index:3}
-.clawd-track{flex:1;position:relative;align-self:stretch;min-width:56px;pointer-events:none}
-.clawd{position:absolute;left:0;bottom:-8px;width:46px;z-index:5;pointer-events:auto;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;animation:clawd-walk 12s ease-in-out infinite;transition:opacity .5s .6s}
+.clawd-track{flex:1;position:relative;align-self:stretch;min-width:64px;pointer-events:none}
+.clawd{position:absolute;left:0;top:0;width:56px;z-index:15;pointer-events:auto;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+.clawd-track .clawd{top:auto;bottom:-8px}
 .clawd.held{cursor:grabbing}
-.clawd.held,.clawd.chute,.clawd.jet{animation-play-state:paused}
-.clawd-in{display:block;will-change:transform}
+.clawd-in{display:block}
 .clawd svg{display:block;width:100%;height:auto;overflow:visible;fill:#D97757}
 .clawd .cl-eyes{fill:#000;transform-box:fill-box;transform-origin:center;animation:clawd-blink 4.2s infinite}
 .clawd .cl-a{animation:clawd-step .32s steps(1) infinite}
 .clawd .cl-b{animation:clawd-step .32s steps(1) -.16s infinite}
-.clawd.held .cl-a,.clawd.held .cl-b,.clawd.chute .cl-a,.clawd.chute .cl-b,.clawd.jet .cl-a,.clawd.jet .cl-b{animation:none}
+.clawd.idle .cl-a,.clawd.idle .cl-b,.clawd.held .cl-a,.clawd.held .cl-b,.clawd.chute .cl-a,.clawd.chute .cl-b,.clawd.jet .cl-a,.clawd.jet .cl-b{animation:none}
 .clawd .cl-chute,.clawd .cl-jet{display:none}
 .clawd.chute .cl-chute,.clawd.jet .cl-jet{display:block}
 .clawd .cl-str{fill:none;stroke:#f5f5f7;stroke-width:.35;shape-rendering:auto}
@@ -591,16 +590,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .clawd .cl-flame2{fill:#ffd60a}
 .clawd.chute svg{transform-origin:50% -150%;animation:clawd-sway 1.3s ease-in-out infinite alternate}
 .clawd.jet svg{animation:clawd-shake .09s steps(2) infinite}
-.sk:hover .clawd:not(.held):not(.chute):not(.jet) svg{animation:clawd-hop .45s cubic-bezier(.3,1.6,.6,1) 2}
-.skills.wait .clawd{opacity:0}
-@keyframes clawd-walk{0%,6%{left:0}44%,56%{left:calc(100% - 46px)}94%,100%{left:0}}
+.clawd.held svg{transform:rotate(-6deg)}
+@media (hover:hover){.clawd:hover:not(.held):not(.chute):not(.jet) svg{animation:clawd-hop .45s cubic-bezier(.3,1.6,.6,1) 2}}
 @keyframes clawd-step{0%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 @keyframes clawd-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes clawd-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes clawd-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes clawd-shake{0%{transform:translateX(-.6px)}50%{transform:translateX(.6px)}}
 @keyframes clawd-flame{0%{transform:scaleY(1)}50%{transform:scaleY(.6)}}
-@media (prefers-reduced-motion:reduce){.clawd,.clawd .cl-a,.clawd .cl-b,.clawd .cl-eyes{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.clawd .cl-a,.clawd .cl-b,.clawd .cl-eyes,.clawd svg{animation:none!important}}
 /* case study under a game */
 .cs{display:grid;gap:16px;margin-top:48px;padding-top:36px;border-top:1px solid rgba(255,255,255,.12)}
 .cs h3{font-size:clamp(1.4rem,2.6vw,1.9rem);letter-spacing:-.02em;line-height:1.15;margin-top:30px}
@@ -1584,46 +1582,102 @@ document.addEventListener("keydown", (e) => {
   later.forEach((v) => io.observe(v));
 })();
 
-// Claude mascot: drag it up and let go and it parachutes back down; drag it down and it jetpacks back up
+// Claude mascot: he walks along whatever he stands on. Drag him anywhere on the page and let go:
+// pulled up, he parachutes down to the next thing below him; pulled down, he jetpacks up to the next thing above.
 (function () {
   const c = document.querySelector(".clawd");
-  const inn = c && c.querySelector(".clawd-in");
-  if (!inn) return;
-  let drag = null, flight = null;
+  const home = c && c.closest(".sk") && c.closest(".sk").querySelector(".sk-bar");
+  if (!c || !home) return;
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const LEDGES = ".sk-bar,.gcard,.pcard,.hire-in,.group,.contact,.vol-i,.wk-i,.sec-head h2,.phone,.al-vid,.tcard";
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const land = () => { c.classList.remove("chute", "jet"); flight = null; };
+  document.body.appendChild(c);
+  const W = () => c.offsetWidth, H = () => c.offsetHeight;
+
+  // where he can stand on an element: left and right limits for his centre and the height of its top edge (page coordinates)
+  const span = (el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 70 || r.height === 0) return null;
+    let l = r.left, rt = r.right;
+    if (el.classList.contains("sk-bar")) {
+      const sk = el.closest(".sk"), n = sk && sk.querySelector(".sk-n"), lv = sk && sk.querySelector(".sk-l");
+      if (n) l = n.getBoundingClientRect().right + 8;
+      if (lv) rt = lv.getBoundingClientRect().left - 8;
+    } else { l += 14; rt -= 14; }
+    l += W() / 2; rt -= W() / 2;
+    if (rt < l) l = rt = (l + rt) / 2;
+    return { l: l + window.scrollX, r: rt + window.scrollX, y: r.top + window.scrollY };
+  };
+  const place = (px, py) => { c.style.transform = `translate3d(${Math.round(px - W() / 2)}px,${Math.round(py - H() + 1)}px,0)`; };
+
+  let mode = "walk", ledge = home, x = null, y = 0, dir = 1, pauseUntil = 0;
+  let hold = null, fly = null, last = performance.now();
+
+  const tick = (t) => {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (mode === "walk") {
+      let s = span(ledge);
+      if (!s && ledge !== home) { ledge = home; x = null; s = span(ledge); }
+      if (s) {
+        if (x == null) x = s.l;
+        const resting = reduce || t < pauseUntil || s.r - s.l < 2;
+        if (!resting) {
+          x += dir * 26 * dt;
+          if (x >= s.r) { x = s.r; dir = -1; pauseUntil = t + 1300; }
+          else if (x <= s.l) { x = s.l; dir = 1; pauseUntil = t + 1300; }
+        }
+        x = clamp(x, s.l, s.r); y = s.y;
+        c.classList.toggle("idle", resting);
+        place(x, y);
+      }
+    } else if (mode === "held") {
+      // near the top or bottom edge of the window the page scrolls with him
+      if (hold.cy < 70) window.scrollBy({ top: -14, behavior: "instant" });
+      else if (hold.cy > window.innerHeight - 70) window.scrollBy({ top: 14, behavior: "instant" });
+      x = clamp(hold.cx + window.scrollX + hold.ox, W() / 2, document.documentElement.scrollWidth - W() / 2);
+      y = Math.max(H(), hold.cy + window.scrollY + hold.oy);
+      place(x, y);
+    } else if (mode === "fly") {
+      const s = span(fly.ledge);
+      if (!s) { mode = "walk"; ledge = home; x = null; c.classList.remove("chute", "jet"); }
+      else {
+        const p = clamp((t - fly.t0) / fly.dur, 0, 1), e = fly.up ? p * p : p;
+        const tx = clamp(fly.x0, s.l, s.r);
+        x = fly.x0 + (tx - fly.x0) * e; y = fly.y0 + (s.y - fly.y0) * e;
+        place(x, y);
+        if (p >= 1) { mode = "walk"; ledge = fly.ledge; x = tx; pauseUntil = t + 600; c.classList.remove("chute", "jet"); fly = null; }
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
   c.addEventListener("pointerdown", (e) => {
-    const m = new DOMMatrix(getComputedStyle(inn).transform);
-    if (flight) { const f = flight; flight = null; f.cancel(); }
-    c.classList.remove("chute", "jet");
+    hold = { cx: e.clientX, cy: e.clientY, ox: x - (e.clientX + window.scrollX), oy: y - (e.clientY + window.scrollY), y0: y };
+    mode = "held"; fly = null;
+    c.classList.remove("chute", "jet", "idle");
     c.classList.add("held");
-    drag = { x: e.clientX - m.e, y: e.clientY - m.f, dx: m.e, dy: m.f };
-    inn.style.transform = `translate(${drag.dx}px,${drag.dy}px)`;
-    try { c.setPointerCapture(e.pointerId); } catch (x) {}
+    try { c.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
-  c.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    drag.dx = clamp(e.clientX - drag.x, -260, 260);
-    drag.dy = clamp(e.clientY - drag.y, -260, 180);
-    inn.style.transform = `translate(${drag.dx}px,${drag.dy}px)`;
-  });
+  c.addEventListener("pointermove", (e) => { if (mode === "held") { hold.cx = e.clientX; hold.cy = e.clientY; } });
   const drop = () => {
-    if (!drag) return;
-    const { dx, dy } = drag;
-    drag = null;
+    if (mode !== "held") return;
     c.classList.remove("held");
-    inn.style.transform = "";
-    const dist = Math.hypot(dx, dy);
-    if (dist < 4 || !inn.animate) return;
-    const up = dy < 0;
-    c.classList.add(up ? "chute" : "jet");
-    const f = inn.animate(
-      [{ transform: `translate(${dx}px,${dy}px)` }, { transform: "translate(0,0)" }],
-      up ? { duration: 700 + dist * 16, easing: "linear" } : { duration: 300 + dist * 5, easing: "cubic-bezier(.6,0,.9,.5)" }
-    );
-    flight = f;
-    f.onfinish = () => { if (flight === f) land(); };
+    const y0 = hold.y0; hold = null;
+    const all = [...document.querySelectorAll(LEDGES)].map((el) => ({ el, s: span(el) })).filter((o) => o.s);
+    // how far he would have to travel to reach each one, sideways movement counting double
+    const cost = (o) => Math.abs(o.s.y - y) + 2 * Math.max(0, o.s.l - x, x - o.s.r);
+    const best = (list) => list.sort((a, b) => cost(a) - cost(b))[0];
+    const below = all.filter((o) => o.s.y >= y - 2), above = all.filter((o) => o.s.y < y - 2);
+    const pulledUp = y < y0;
+    const to = pulledUp ? best(below) || best(above) : best(above) || best(below);
+    if (!to) { mode = "walk"; ledge = home; x = null; return; }
+    const up = to.s.y < y, dist = Math.hypot(to.s.y - y, clamp(x, to.s.l, to.s.r) - x);
+    if (dist < 3) { mode = "walk"; ledge = to.el; return; }
+    c.classList.add(up ? "jet" : "chute");
+    fly = { ledge: to.el, x0: x, y0: y, up, t0: performance.now(), dur: up ? clamp(dist / .5, 350, 2600) : clamp(dist / .12, 700, 5500) };
+    mode = "fly";
   };
   c.addEventListener("pointerup", drop);
   c.addEventListener("pointercancel", drop);
