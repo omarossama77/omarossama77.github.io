@@ -452,6 +452,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .slot-c{grid-area:c;width:min(560px,100%);margin-top:26px;text-align:center}
 #slot-go{position:relative;width:70%;padding:0;border:0;background:none;border-radius:22px;cursor:pointer;vertical-align:top;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #slot-go canvas{display:block;width:100%;height:auto;aspect-ratio:196/46;image-rendering:pixelated}
+.slot-party{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;image-rendering:pixelated}
 #slot-go:focus-visible{outline:3px solid #ffd45e;outline-offset:4px}
 #slot-go[aria-disabled]{cursor:default}
 @media (max-width:1000px){
@@ -1129,6 +1130,7 @@ const T = {
  "ACHOO!": "HATSCHI!",
  "GAMBLE|MY HIRING": "ZOCK UM|MEINEN JOB",
  "Three of a kind. You have to hire me.": "Drei gleiche. Du musst mich einstellen.",
+ "HIRED!": "EINGESTELLT!",
  "PULL THE LEVER": "HEBEL ZIEHEN",
  "GOOD LUCK!": "VIEL GLUECK!",
  "HIRED!  HIRED!": "EINGESTELLT!",
@@ -2019,6 +2021,6 @@ document.getElementById("year").textContent = new Date().getFullYear();
 </script>
 <script src="assets/club.js?v=5"></script>
 <script src="assets/climber.js?v=3"></script>
-<script src="assets/slot.js?v=5"></script>
+<script src="assets/slot.js?v=6"></script>
 
 </body></html>
