@@ -444,19 +444,20 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .tl li::before{content:"";position:absolute;left:-25px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#3a3a3c;border:2px solid #000}
 .tl li.now::before{background:var(--green)}
 /* slot machine */
-.slot{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t m" "c m";grid-template-rows:auto 1fr;column-gap:clamp(24px,6vw,88px);align-items:start}
-.slot-t{grid-area:t;align-self:end;padding-top:36px}.slot-t p{color:var(--muted);margin-top:14px;max-width:26em}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t m" "c m";grid-template-rows:auto 1fr;column-gap:clamp(24px,5vw,72px);align-items:start}
+.slot-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.slot-sign{display:block;width:min(560px,100%);height:auto;aspect-ratio:280/122}
+.slot-t{grid-area:t;position:relative;min-width:0}.slot-t p{color:var(--muted);margin-top:14px;max-width:26em}
 .slot-cv{grid-area:m;width:480px;height:412px;image-rendering:pixelated;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .slot-c{grid-area:c;margin-top:26px}
 .slot-b{display:flex;flex-wrap:wrap;gap:12px}
 .slot-b [hidden]{display:none}
 #slot-go[aria-disabled]{opacity:.5;cursor:default}
 .slot-hire{background:var(--green);color:#000}
-.slot-s{margin-top:20px;color:var(--muted);font-variant-numeric:tabular-nums}.slot-s b{color:#fff;margin-left:4px}.slot-s i{display:inline-block;width:20px}
-.slot-m{margin-top:10px;min-height:4.6em;max-width:26em;color:#fff}
-@media (max-width:900px){
-  .slot{grid-template-columns:1fr;grid-template-areas:"t" "m" "c";grid-template-rows:none;justify-items:center;text-align:center}
-  .slot-t{padding-top:0}.slot-t p,.slot-m{margin-inline:auto}
+.slot-m{margin-top:20px;min-height:4.6em;max-width:26em;color:#fff}
+@media (max-width:1000px){
+  .slot{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "m" "c";grid-template-rows:none;justify-items:center;text-align:center}
+  .slot-t{width:100%}.slot-sign,.slot-t p,.slot-m{margin-inline:auto}
   .slot-cv{width:min(480px,100%);height:auto;aspect-ratio:240/206;margin-top:18px}
   .slot-c{margin-top:14px;display:flex;flex-direction:column}.slot-b{justify-content:center}.slot-m{order:-1;margin-top:0;min-height:3.3em;display:grid;align-content:center;margin-bottom:12px}
   .slot-cv{margin-top:0}
@@ -905,13 +906,13 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
   <section id="gamble" class="sec" aria-labelledby="gamble-h">
     <div class="wrap slot">
       <div class="slot-t">
-        <h2 id="gamble-h">Gamble my hiring</h2>
+        <h2 id="gamble-h" class="slot-h">Gamble my hiring</h2>
+        <canvas class="slot-sign" width="560" height="244" aria-hidden="true"></canvas>
         <p>Pull the lever. If it lands on three of a kind, you have to hire me. If it doesn't, you're free to go.</p>
       </div>
       <canvas class="slot-cv" width="240" height="206" aria-hidden="true"></canvas>
       <div class="slot-c">
         <div class="slot-b"><button class="btn btn-blue" id="slot-go" type="button">Pull the lever</button><a class="btn slot-hire" id="slot-hire" href="#contact" hidden>Fine, you're hired</a></div>
-        <p class="slot-s"><span>Me</span> <b id="slot-me">0</b><i></i><span>You</span> <b>0</b></p>
         <p class="slot-m" id="slot-msg" role="status">No tricks. Promise.</p>
       </div>
     </div>
@@ -1123,14 +1124,12 @@ const T = {
  "Fluent": "Fließend",
  "German": "Deutsch",
  "Let's talk": "Lass uns reden",
- "Gamble my hiring": "Zock um meine Einstellung",
+ "Gamble my hiring": "Zock um meinen Job",
  "Pull the lever. If it lands on three of a kind, you have to hire me. If it doesn't, you're free to go.": "Zieh am Hebel. Bei drei gleichen Symbolen musst du mich einstellen. Wenn nicht, bist du raus aus der Sache.",
  "Pull the lever": "Hebel ziehen",
  "No tricks. Promise.": "Keine Tricks. Versprochen.",
  "Fine, you're hired": "Na gut, du bist eingestellt",
  "Try to beat me again": "Nochmal versuchen",
- "Me": "Ich",
- "You": "Du",
  "The orange one doesn't work here. It still counts, so you have to hire me.": "Der Orangene arbeitet hier nicht. Es zählt trotzdem, also musst du mich einstellen.",
  "The last reel slipped a little. It still counts, so you have to hire me.": "Die letzte Walze ist etwas verrutscht. Es zählt trotzdem, also musst du mich einstellen.",
  "Sorry about the power cut. Anyway, three of a kind. You have to hire me.": "Sorry für den Stromausfall. Jedenfalls: drei gleiche. Du musst mich einstellen.",
@@ -1138,6 +1137,15 @@ const T = {
  "Looks like a real one to me. You have to hire me.": "Sieht für mich echt aus. Du musst mich einstellen.",
  "Won fair and square. When do I start?": "Ganz ehrlich gewonnen. Wann fange ich an?",
  "You've lost {n} times now. Just write to me.": "Du hast jetzt {n} Mal verloren. Schreib mir einfach.",
+ "A fox just stole the last symbol. No idea who that was. You have to hire me.": "Ein Fuchs hat gerade das letzte Symbol geklaut. Keine Ahnung, wer das war. Du musst mich einstellen.",
+ "It wasn't on the list, says the bouncer. You have to hire me.": "Stand nicht auf der Liste, sagt der Türsteher. Du musst mich einstellen.",
+ "He only took a quick smoke break. It still counts, so you have to hire me.": "Er hat nur kurz Rauchpause gemacht. Es zählt trotzdem, also musst du mich einstellen.",
+ "Somebody couldn't hold it in. Bless you. And you have to hire me.": "Da konnte es jemand nicht zurückhalten. Gesundheit! Und du musst mich einstellen.",
+ "NOT ON THE LIST": "NICHT AUF DER LISTE",
+ "HOLD IT...": "NICHT NIESEN...",
+ "SMOKE BREAK": "RAUCHPAUSE",
+ "ACHOO!": "HATSCHI!",
+ "GAMBLE|MY HIRING": "ZOCK UM|MEINEN JOB",
  "PULL THE LEVER": "HEBEL ZIEHEN",
  "GOOD LUCK!": "VIEL GLUECK!",
  "HIRED!  HIRED!": "EINGESTELLT!",
@@ -2026,8 +2034,8 @@ try { if (localStorage.getItem("lang") === "de") setLang("de"); } catch (e) {}
 document.getElementById("year").textContent = new Date().getFullYear();
 
 </script>
-<script src="assets/club.js?v=3"></script>
+<script src="assets/club.js?v=4"></script>
 <script src="assets/climber.js?v=3"></script>
-<script src="assets/slot.js?v=1"></script>
+<script src="assets/slot.js?v=3"></script>
 
 </body></html>

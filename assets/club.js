@@ -89,6 +89,8 @@
     for (let y = 10; y < 17; y += 2) q(36, y, 1, 1, "#e8e8ee"); for (let y = 11; y < 17; y += 2) q(37, y, 1, 1, "#9a9aa6");
   };
 
+  window.drawBouncer = bouncer; // the slot machine borrows him
+
   // the bouncer lit from the right by the club: colour washes over him in bands, with a bright rim on every edge that faces the door
   const sheet = () => { const c = document.createElement("canvas"); c.width = 96; c.height = 66; return c; };
   const lit = sheet(), rim = sheet(), OX = 30, OY = 12;
