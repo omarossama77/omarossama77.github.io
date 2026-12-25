@@ -1,7 +1,7 @@
 // "Gamble my hiring": a slot machine that always ends on three of a kind.
 // Every spin picks a SCRIPT (see below): the reels lose first, then something puts them right.
 (function () {
-  const cv = document.querySelector(".slot-cv"), btn = document.getElementById("slot-go"), msg = document.getElementById("slot-msg");
+  const cv = document.querySelector(".slot-cv"), btn = document.getElementById("slot-go"), msg = document.getElementById("slot-msg"); // msg is only for screen readers
   if (!cv || !btn) return;
   const W = 240, H = 206, TOP = 10, reduce = matchMedia("(prefers-reduced-motion:reduce)").matches, say = (s) => (typeof tr === "function" ? tr(s) : s);
   cv.width = W * 2; cv.height = H * 2;
@@ -39,7 +39,7 @@
       for (const f of [1, -1]) { const c = 17.5, e = tri(c - f * 13, 1, c - f * 13, 15, c - f * 2, 11), i = tri(c - f * 11.5, 5, c - f * 11.5, 13, c - f * 5, 11); shape(g, e, (x, y) => (y < 6 ? "#1c1420" : i(x, y) ? "#5a2a1c" : "#f08a2c"), "#2a1208"); }
       shape(g, (x, y) => ((x - 17.5) / 13.6) ** 2 + ((y - 17) / 9) ** 2 <= 1 || (y > 17 && y < 30 && Math.abs(x - 17.5) < (30.5 - y) * .95), (x, y) => { const d = Math.abs(x - 17.5); return y > 17 && d > 2.5 + (24 - y) * .5 && d < 14 ? (y > 24 ? "#e6dfd2" : "#fffaf0") : y > 23 ? "#fffaf0" : x > 24 ? "#d06a1a" : y < 12 && x < 18 ? "#ffab52" : "#f08a2c"; }, "#2a1208");
       for (const x of [9, 22]) { box(g, x, 15, 5, 1, "#2a1208"); box(g, x + 1, 16, 4, 2, "#fff"); box(g, x + 2, 16, 2, 2, "#1c1420"); } box(g, 16, 26, 4, 2, "#1c1420"); box(g, 16, 26, 1, 1, "#6a6275"); },
-    groom: (g) => { tile(g, "#ffb27a", "#8b4a8f"); face(g, 0); },
+    bean: (g) => { tile(g, "#ffb27a", "#8b4a8f"); const [c, d] = layer(44, 64); bean(d, 0); g.drawImage(c, -4, 1); tile(g, null); },
     bouncer: (g) => { tile(g, "#ff2d92", "#3a1060"); if (window.drawBouncer) { const [c, d] = layer(60, 60); window.drawBouncer(d, 0, 0, "", 0); g.drawImage(c, 6, 0, 36, 30, 0, 5, 36, 30); g.clearRect(0, 35, 36, 1); tile(g, null); } },
     alpinist: (g) => { tile(g, "#3a4bb0", "#1f2a72"); for (const [x, y] of [[4, 5], [31, 4], [2, 14], [33, 12]]) box(g, x, y, 1, 1, "#fff"); climber(g, 0); tile(g, null); },
     cigar: (g) => { // along the diagonal: a = length, b = thickness
@@ -68,21 +68,35 @@
     box(g, 14, 26, 8, 1, "#5a2a18"); box(g, 21, 25, 1, 1, "#5a2a18"); if (mode === 1) { box(g, 10, 23, 2, 2, "#a86c44"); }
     for (let i = 0; i < 13; i++) { const x = 15 - i, y = 25 + (i >> 2); box(g, x, y - 1, 1, 5, "#2b1508"); box(g, x, y, 1, 1, i > 10 ? "#f2f2f5" : i > 8 ? "#ffb52e" : i > 2 && i < 5 ? "#ffe27a" : "#b9763e"); box(g, x, y + 1, 1, 1, i > 10 ? "#c3c5ce" : i > 8 ? (mode ? "#ffef9c" : "#ff5a2b") : i > 2 && i < 5 ? "#ffd45e" : "#8f552a"); box(g, x, y + 2, 1, 1, i > 10 ? "#8d909e" : i > 8 ? "#ff5a2b" : i > 2 && i < 5 ? "#b97a16" : "#6b3c1a"); }
   }
-  // the groom from Hold It: mode 0 holding it in, 1 nearly, 2 the sneeze
-  function face(g, mode) { const red = mode === 1, P = red ? ["#ff9d9a", "#f0646e", "#d8485a", "#a83048"] : ["#ffb3ac", "#e88488", "#d06a78", "#a04a64"], w = red ? 15.5 : 14.5;
-    shape(g, (x, y) => y >= 5 && y <= 34 && Math.abs(x - 17.5) <= w - Math.max(0, 9 - y) * .9 - Math.max(0, y - 31) * .8, (x, y) => (x < 7 ? P[0] : x < 25 ? P[1] : x < 30 ? P[2] : P[3]), "#3b1230");
-    shape(g, (x, y) => y >= 4 && y <= 13 - Math.abs(Math.sin(x * .42)) * 2.6 && Math.abs(x - 17.5) <= w - Math.max(0, 9 - y) * .9, (x, y) => (y < 7 ? "#8a4a78" : "#5f2c58"), "#3b1230"); box(g, 15, 1, 1, 3, "#5f2c58"); box(g, 19, 1, 1, 3, "#5f2c58"); box(g, 16, 3, 3, 1, "#5f2c58");
-    const K = "#2a0d22"; for (let i = 0; i < 6; i++) { box(g, 8 + i, 15 + (i >> 1), 1, 2, K); box(g, 27 - i, 15 + (i >> 1), 1, 2, K); }
-    if (mode === 2) { for (let i = 0; i < 4; i++) { box(g, 9 + i, 19 + i, 1, 1, K); box(g, 9 + i, 25 - i, 1, 1, K); box(g, 26 - i, 19 + i, 1, 1, K); box(g, 26 - i, 25 - i, 1, 1, K); } ball(g, 17.5, 28, 5, 4.6, ["#5a1530", "#5a1530", "#7a2040", "#c9485a"], K); }
-    else { box(g, 8, 21, 6, 1, K); box(g, 9, 22, 4, 1, K); box(g, 22, 21, 6, 1, K); box(g, 23, 22, 4, 1, K); box(g, 17, 23, 2, 1, K); box(g, 16, 24, 1, 1, K); box(g, 19, 24, 1, 1, K); if (red) { box(g, 16, 28, 4, 2, K); } else { box(g, 15, 28, 6, 1, K); box(g, 14, 29, 1, 1, K); box(g, 21, 29, 1, 1, K); } }
-    box(g, 5, 25, 4, 2, "#ff6f7d"); box(g, 27, 25, 4, 2, "#ff6f7d"); box(g, 6, 16, 1, 1, "#dff6ff"); box(g, 5, 17, 2, 2, "#aee4ff"); }
-
+  // the best man from Hold It, 44 x 64: one egg-shaped body, no neck, no legs. Mode 0 calm, 1 holding it in, 2 about to burst, 3 the sneeze
+  function bean(g, mode) {
+    const P = mode === 2 ? ["#ffa29c", "#f56a70", "#de4a58", "#b03248"] : ["#ffc0ae", "#f09a90", "#d97c80", "#aa586c"], C = ["#b9bed6", "#959bbb", "#777d9f", "#565b7d"], K = "#2a1022", INK = "#2b1230";
+    const hw = (y) => (y < 4 || y > 62 ? -1 : y < 15 ? 15.5 * Math.pow(1 - ((15 - y) / 11.5) ** 2, .42) : y < 45 ? 15.5 + (y - 15) / 30 * 4.5 : 20 * Math.sqrt(Math.max(0, 1 - ((y - 45) / 17.6) ** 2)));
+    const put = (inside, paint) => { for (let y = 0; y < 64; y++) for (let x = 0; x < 44; x++) if (inside(x, y)) box(g, x, y, 1, 1, paint(x, y)); };
+    const e = (x, y) => (x - 21.5) / Math.max(1, hw(y)), waist = (x) => 34 + Math.round(2.4 * (1 - ((x - 21.5) / 20) ** 2));
+    const arm = (x0, y0, x1, y1) => { for (const [w, col] of [[4, INK], [3, C[1]]]) for (let i = 0; i <= 20; i++) { const x = x0 + (x1 - x0) * i / 20, y = y0 + (y1 - y0) * i / 20; for (let j = -w; j <= w; j++) { const q = Math.round(Math.sqrt(w * w - j * j)); box(g, Math.round(x) - q, Math.round(y) + j, q * 2, 1, col); } } for (const [w, col] of [[4, INK], [3, P[1]]]) for (let j = -w; j <= w; j++) { const q = Math.round(Math.sqrt(w * w - j * j)); box(g, Math.round(x1) - q, Math.round(y1) + j, q * 2, 1, col); } };
+    arm(39, 40, 39, 50);
+    put((x, y) => Math.abs(x - 21.5) <= hw(y) + 1, () => INK);
+    put((x, y) => Math.abs(x - 21.5) <= hw(y), (x, y) => { const k = e(x, y); if (y >= waist(x)) return y > 57 ? C[3] : k < -.62 ? C[0] : k < .3 ? C[1] : k < .72 ? C[2] : C[3]; return k < -.6 ? P[0] : k < .4 ? P[1] : k < .78 ? P[2] : P[3]; });
+    // shirt, lapels, pink tie, flower, buttons
+    for (let j = 0; j < 15; j++) { const w = Math.round(8 - j * .56), y = 35 + j; box(g, 18 - w, y, w * 2, 1, j < 2 ? "#f7dfe6" : "#ffeef2"); box(g, 18 - w - 2, y, 2, 1, "#7a6a72"); box(g, 18 + w, y, 2, 1, "#5e5060"); } box(g, 16, 36, 4, 3, "#ff9db4"); box(g, 17, 39, 3, 9, "#f0708f"); box(g, 17, 39, 1, 9, "#ffb3c5"); for (const y of [52, 56]) box(g, 17, y, 2, 2, "#3b3350");
+    for (const [x, y] of [[29, 39], [31, 41], [30, 43], [28, 43], [27, 41]]) box(g, x, y, 2, 2, "#ff8fb0"); box(g, 29, 41, 2, 2, "#ffd45e");
+    // hair cap with lumps and the little sprout
+    put((x, y) => y <= 11 + Math.abs(Math.sin((x + 1) * .5)) * 3.4 && Math.abs(x - 21.5) <= hw(y), (x, y) => (y < 7 && x < 24 ? "#7d4766" : y < 11 ? "#5a2c4c" : (x + 1) % 6 === 0 ? "#2f1330" : "#4a2342")); box(g, 19, 0, 1, 4, INK); box(g, 18, 0, 1, 2, INK); box(g, 23, 0, 1, 4, INK); box(g, 24, 0, 1, 2, INK); box(g, 20, 3, 3, 1, INK);
+    // face, turned a little towards the machine
+    if (mode === 0) { for (const x of [11, 21]) { box(g, x, 18, 7, 7, INK); box(g, x + 1, 17, 5, 9, INK); box(g, x + 1, 19, 5, 5, "#fffaf0"); box(g, x + 2, 18, 3, 7, "#fffaf0"); box(g, x + 1, 20, 3, 4, "#4a2216"); box(g, x + 1, 20, 1, 1, "#fff"); box(g, x, 14, 6, 1, K); } box(g, 15, 30, 7, 1, K); box(g, 14, 29, 1, 1, K); box(g, 22, 29, 1, 1, K); }
+    else { for (let i = 0; i < 6; i++) { box(g, 10 + i, 15 + (i >> 1), 1, 2, K); box(g, 27 - i, 15 + (i >> 1), 1, 2, K); }
+      if (mode === 3) { for (let i = 0; i < 4; i++) { box(g, 11 + i, 19 + i, 2, 1, K); box(g, 11 + i, 25 - i, 2, 1, K); box(g, 25 - i, 19 + i, 2, 1, K); box(g, 25 - i, 25 - i, 2, 1, K); } for (let j = -4; j <= 4; j++) { const q = Math.round(Math.sqrt(20 - j * j)); box(g, 16 - q, 30 + j, q * 2, 1, K); if (Math.abs(j) < 4) box(g, 17 - q, 30 + j, q * 2 - 2, 1, j > 1 ? "#d8485a" : "#6a1a34"); } }
+      else { for (const x of [10, 21]) { box(g, x, 20, 1, 1, K); box(g, x + 1, 21, 5, 1, K); box(g, x + 6, 20, 1, 1, K); } box(g, 15, 30, 6, 1, K); box(g, 14, 31, 1, 1, K); box(g, 21, 31, 1, 1, K); } }
+    box(g, 17, 25, 2, 1, K); box(g, 16, 26, 1, 1, K); box(g, 19, 26, 1, 1, K); box(g, 8, 26, 4, 2, "#ff7d86"); box(g, 25, 26, 4, 2, "#ff7d86"); if (mode) { box(g, 31, 17, 1, 1, "#e6fbff"); box(g, 30, 18, 3, 3, "#aee4ff"); }
+    if (mode === 1 || mode === 2) arm(4, 40, 13, 29); else if (mode === 3) arm(5, 40, 1, 33); else arm(4, 40, 3, 49);
+  }
   const make = (k) => { const [c, g] = layer(S, S); draw[k](g); sym[k] = c; };
   Object.keys(draw).forEach(make);
   const ALP = [0, 1, 2].map((m) => { const [c, g] = layer(S, S); climber(g, m); return c; });
-  const FACES = [0, 1, 2].map((m) => { const [c, g] = layer(S, S); face(g, m); return c; });
+  const BEAN = [0, 1, 2, 3].map((m) => { const [c, g] = layer(52, 64); g.translate(4, 0); bean(g, m); return c; });
   // on the strip every good symbol comes right after a bad one, so one nudge is enough
-  const STRIP = ["no", "seven", "lemon", "alpinist", "letter", "cherry", "no", "fox", "lemon", "gem", "letter", "bouncer", "no", "pretzel", "lemon", "clawd", "letter", "groom", "no", "bell", "lemon", "cigar"], N = STRIP.length, GOOD = STRIP.map((s, i) => i).filter((i) => i % 2);
+  const STRIP = ["no", "seven", "lemon", "alpinist", "letter", "cherry", "no", "fox", "lemon", "gem", "letter", "bouncer", "no", "pretzel", "lemon", "clawd", "letter", "bean", "no", "bell", "lemon", "cigar"], N = STRIP.length, GOOD = STRIP.map((s, i) => i).filter((i) => i % 2);
 
   // ---- the machine ----
   const WX = [46, 90, 134], WY = 82, WW = 40, WH = 54, CY = WY + WH / 2, PITCH = 42, LEDGE = 143, FLOOR = 192;
@@ -107,7 +121,7 @@
 
   // ---- state ----
   const pos = [3, 7, 11].map((v) => v + N * 2); // starts on the alpinist, the fox and the bouncer
-  let T = 0, lever = 0, shake = 0, dark = 0, led = "idle", win = 0, busy = false, spins = 0, order = [], card = null, guy = null, eyes = 0, key = null, lastT = 0, prop = null, hole = null, fly = null, fog = 0;
+  let T = 0, lever = 0, shake = 0, dark = 0, led = "idle", win = 0, busy = false, spins = 0, order = [], card = null, guy = null, eyes = 0, key = null, lastT = 0, prop = null, hole = null, fly = null, fog = 0, shelf = 0, bang = 0;
   const speed = [0, 0, 0], bits = [], jobs = [];
   const LED = { idle: "PULL THE LEVER", spin: "GOOD LUCK!", hmm: "HMM...", list: "NOT ON THE LIST", hold: "HOLD IT...", smoke: "SMOKE BREAK", achoo: "ACHOO!", win: "HIRED!  HIRED!" };
   const tween = (ms, fn, ease) => new Promise((done) => jobs.push({ t: 0, ms, fn: (u) => fn(ease ? ease(u) : u), done }));
@@ -122,6 +136,12 @@
   const look = async () => { guy.flip = true; await wait(300); guy.flip = false; await wait(300); guy.shut = true; await wait(110); guy.shut = false; };
   const spin = (t, bad) => Promise.all([spinReel(0, bad && bad[0] != null ? bad[0] : t, 1300, 14), spinReel(1, bad && bad[1] != null ? bad[1] : t, 1900, 24), spinReel(2, bad ? bad[2] : t, 2700, 36)]);
 
+  // the guests walk on their own feet: ph is the step phase, one stride per "stride" pixels
+  const go = (x, ms, stride, ease) => { const a = prop.x, p = prop.ph || 0; prop.mv = 1; prop.flip = x > a; return tween(ms, (u) => { prop.x = a + (x - a) * u; prop.ph = p + Math.abs(x - a) * u / stride * Math.PI; if (u >= 1) prop.mv = 0; }, ease); };
+  const leap = async (x, y, h, ms) => { const a = prop.x, b = prop.y; prop.flip = x > a; await tween(110, (u) => { prop.duck = 4 * u; }); prop.duck = 0; prop.air = 1; await tween(ms, (u) => { prop.x = a + (x - a) * u; prop.y = b + (y - b) * u - Math.sin(u * Math.PI) * h; }); prop.air = 0; await tween(120, (u) => { prop.duck = 4 * (1 - u); }); };
+  const squash = (from, to, ms) => tween(ms, (u) => { prop.sq = from + (to - from) * io(u); });
+  const boing = async (x, h, ms) => { const a = prop.x, b = prop.y; await squash(0, .24, 90); prop.air = 1; await tween(ms, (u) => { prop.x = a + (x - a) * u; prop.y = b - Math.sin(u * Math.PI) * h; prop.sq = -.2 * Math.abs(Math.cos(u * Math.PI)); }); prop.y = b; prop.air = 0; await squash(.26, 0, 110); };
+
   // ---- what can "happen" on a spin. t = the symbol that has to win ----
   const SCRIPTS = {
     push: async (t) => { await spin(t, [null, null, t - 1]); led = "hmm"; await wait(650); await enter(); await walk(136, 420); await look(); guy.up = true; await wait(160); await Promise.all([hop(136, LEDGE - 24, 16, 420), wait(150).then(() => Promise.all([nudge(2, 1, 420), jolt(2)]))]); guy.up = false; return leave; },
@@ -130,35 +150,37 @@
     kick: async (t) => { await spin(t, [null, null, t - 1]); led = "hmm"; await wait(650); guy = { x: 92, y: -36, air: true }; const a = guy.y; await tween(360, (u) => { guy.y = a + (-4 - a) * u * u; }); guy.air = false; await Promise.all([jolt(3), nudge(2, .3, 260)]); await wait(260); guy.up = true; await hop(92, -4, 3, 300); guy.up = false; const p = pos[2]; await Promise.all([jolt(5), nudge(2, Math.round(p + .5) - p, 520)]); return async () => { const y = guy.y; guy.air = guy.up = true; await tween(380, (u) => { guy.y = y - 34 * u * u; }); guy = null; }; },
     card: async (t) => { await spin(t, [null, null, t - 1]); led = "hmm"; await wait(650); guy = { x: W + 2, y: FLOOR - 24 }; card = { s: STRIP[t], held: true }; await walk(202, 550); await hop(156, LEDGE - 24, 26, 420); await walk(136, 480); await look(); await hop(136, LEDGE - 24, 9, 260); card = { s: STRIP[t], y: 0 }; await jolt(2); return leave; },
     fair: async (t) => { await spin(t); },
-    fox: async (t) => { // steals the bad symbol and runs
-      await spin(t, [null, null, t - 1]); led = "hmm"; await wait(600); prop = { k: "fox", x: W + 4, y: LEDGE - 30, step: 0 };
-      const go = (x, ms) => { const a = prop.x; return tween(ms, (u) => { prop.x = a + (x - a) * u; prop.step = u >= 1 ? 0 : (T * 11 | 0) % 2; }); };
-      await go(196, 380); await wait(260); await go(176, 420); await wait(300); await go(150, 480); prop.look = true; await wait(420); prop.look = false; await wait(200);
-      hole = Math.round(pos[2]); prop.loot = STRIP[(hole % N + N) % N]; prop.flip = true; await wait(260); await Promise.all([go(W + 30, 620), wait(330).then(() => nudge(2, 1, 480))]); hole = null; prop = null; },
+    fox: async (t) => { // sneaks up, steals the bad symbol and runs
+      const G = FLOOR - 30, L = LEDGE - 30; await spin(t, [null, null, t - 1]); led = "hmm"; await wait(500); prop = { k: "fox", x: W + 4, y: G };
+      await go(207, 420, 9); await wait(200); await leap(166, L, 24, 400); prop.sneak = 1; await wait(200); await go(156, 420, 6); await wait(180); await go(146, 420, 6); prop.look = 1; await wait(380); prop.look = 0; await wait(180);
+      hole = Math.round(pos[2]); prop.loot = STRIP[(hole % N + N) % N]; prop.lift = 0; await tween(120, (u) => { prop.duck = 3 * u; }); await tween(260, (u) => { prop.lift = u; prop.duck = 3 * (1 - u); }, io); prop.sneak = 0; await wait(120);
+      const slip = wait(140).then(() => nudge(2, 1, 480)); await go(170, 230, 9); await leap(208, G, 16, 360); await go(W + 34, 330, 9); await slip; hole = null; prop = null; },
     bounce: async (t) => { // not on the list
-      await spin(t, [null, null, t - 1]); led = "list"; await wait(600); prop = { k: "bouncer", x: W + 30, pose: "" };
-      await tween(900, (u) => { prop.x = W + 30 + (191 - W - 30) * io(u); }); await wait(450); prop.nod = 1; await wait(180); prop.nod = 0; await wait(300); prop.pose = "wind"; await wait(330); prop.pose = "slap"; hole = Math.round(pos[2]);
-      fly = { s: STRIP[(hole % N + N) % N], x: 154, y: CY, vx: -190, vy: -150, r: 0 }; await Promise.all([jolt(4), wait(170).then(() => nudge(2, 1, 460))]); hole = null; prop.pose = ""; return async () => { await wait(500); await tween(700, (u) => { prop.x = 191 + (W + 30 - 191) * u * u; }); prop = null; }; },
-    smoke: async (t) => { // blows smoke over the last reel, and it clears on the right symbol
-      await spin(t, [null, null, t - 1]); led = "hmm"; await wait(500); prop = { k: "alpinist", x: W + 4, f: 0 };
-      await tween(560, (u) => { prop.x = W + 4 + (193 - W - 4) * io(u); }); await wait(500); led = "smoke"; prop.f = 1; await wait(700); prop.f = 2; await tween(1000, (u) => { fog = u; }); pos[2] = t + N * 2; await wait(250); prop.f = 0; await tween(900, (u) => { fog = 1 + u; }); fog = 0;
-      return async () => { await wait(450); await tween(560, (u) => { prop.x = 193 + (W + 6 - 193) * u * u; }); prop = null; }; },
-    sneeze: async (t) => { // could not hold it
-      await spin(t, [null, null, t - 1]); led = "hmm"; await wait(500); prop = { k: "groom", x: W + 4, f: 0 };
-      await tween(520, (u) => { prop.x = W + 4 + (194 - W - 4) * io(u); }); await wait(600); prop.f = 1; led = "hold"; await tween(1000, (u) => { prop.wob = u * 1.6; prop.x = 194 + 6 * u; }); prop.wob = 0; prop.f = 2; prop.x = 188; led = "achoo";
-      for (let i = 0; i < 34; i++) bits.push({ x: 196, y: CY + 12 + Math.random() * 6, vx: -120 - Math.random() * 190, vy: -60 + Math.random() * 90, c: i % 3 ? "#bfeaff" : "#ffffff", d: Math.random() * .12, a: 1.6 });
-      await Promise.all([jolt(5), nudge(2, 1, 620)]); prop.f = 0; return async () => { await wait(450); await tween(520, (u) => { prop.x = 188 + (W + 6 - 188) * u * u; }); prop = null; }; },
+      await spin(t, [null, null, t - 1]); led = "list"; await wait(350); await tween(420, (u) => { shelf = u; }, io); prop = { k: "bouncer", x: W + 10, arm: 1.57, lean: 0 };
+      const steps = async (x, ms) => { const w = go(x, ms, 13); for (let i = 1; i <= 3; i++) wait(ms * i / 4).then(() => tween(90, (u) => { shake = 1.2 * (1 - u); })); await w; };
+      await steps(186, 1250); await wait(300); prop.nod = 1; await wait(170); prop.nod = 0; await wait(260);
+      // wind up slowly, hold, then one fast swing with a short freeze on the hit
+      await tween(460, (u) => { prop.arm = 1.57 + 3.35 * u; prop.lean = 4 * u; }, io); await tween(260, (u) => { prop.arm = 4.92 + Math.sin(u * 40) * .05; }); prop.smear = prop.arm;
+      await tween(110, (u) => { prop.arm = 4.92 - 1.72 * u; prop.lean = 4 - 9 * u; }, (u) => u * u); hole = Math.round(pos[2]); fly = { s: STRIP[(hole % N + N) % N], x: 152, y: CY, vx: 0, vy: 0, r: .15, wait: 1 }; bang = 1; await wait(90); fly.wait = 0; fly.vx = -230; fly.vy = -170;
+      await Promise.all([jolt(5), tween(170, (u) => { prop.arm = 3.2 - .75 * u; bang = 1 - u; prop.smear = 3.2 + .8 * (1 - u); }), wait(180).then(() => nudge(2, 1, 460))]); bang = 0; prop.smear = null; hole = null; await tween(420, (u) => { prop.arm = 2.45 - .88 * u; prop.lean = -5 * (1 - u); }, io);
+      return async () => { await wait(350); await steps(W + 12, 1150); prop = null; await tween(380, (u) => { shelf = 1 - u; }, io); }; },
+    smoke: async (t) => { // walks in, takes a puff and blows it over the last reel
+      await spin(t, [null, null, t - 1]); led = "hmm"; await wait(400); prop = { k: "alpinist", x: W + 6, f: 0, up: 0 };
+      await go(194, 1250, 15); await wait(350); led = "smoke"; await tween(320, (u) => { prop.up = u; }, io); prop.f = 1; await wait(800); prop.f = 0; await tween(260, (u) => { prop.up = 1 - u; prop.lean = 3 * u; }, io); await wait(160); prop.f = 2; await tween(240, (u) => { prop.lean = 3 - 8 * u; }, io);
+      await tween(950, (u) => { fog = u; }); pos[2] = t + N * 2; await wait(220); prop.f = 0; await Promise.all([tween(900, (u) => { fog = 1 + u; }), tween(400, (u) => { prop.lean = -5 * (1 - u); }, io)]); fog = 0;
+      return async () => { await wait(350); await go(W + 8, 1100, 15); prop = null; }; },
+    sneeze: async (t) => { // the bean could not hold it
+      await spin(t, [null, null, t - 1]); led = "hmm"; await wait(400); prop = { k: "bean", x: W + 4, y: FLOOR, f: 0, sq: 0 };
+      await boing(222, 16, 300); await boing(208, 18, 300); await boing(195, 14, 280); await wait(420); prop.f = 1; led = "hold"; await wait(450); await tween(500, (u) => { prop.wob = u; }); prop.f = 2; await tween(900, (u) => { prop.wob = 1 + u * 1.4; prop.sq = .3 * u; }); prop.wob = 0;
+      prop.air = 1; await tween(230, (u) => { prop.y = FLOOR - 48 * u; prop.sq = .3 - .5 * u; }, (u) => 1 - (1 - u) ** 2); prop.f = 3; led = "achoo"; const mx = prop.x + 12;
+      for (let i = 0; i < 40; i++) bits.push({ x: mx, y: FLOOR - 84 + Math.random() * 6, vx: -130 - Math.random() * 200, vy: -45 + Math.random() * 90, c: i % 3 ? "#bfeaff" : "#ffffff", d: Math.random() * .12, a: 1.6 });
+      const x0 = prop.x; await Promise.all([jolt(5), nudge(2, 1, 620), tween(420, (u) => { prop.x = x0 + 12 * u; prop.y = FLOOR - 48 * (1 - u * u); prop.sq = -.12 * (1 - u); })]); prop.air = 0; prop.y = FLOOR; await squash(.32, -.08, 130); await squash(-.08, 0, 110); prop.f = 0;
+      return async () => { await wait(350); prop.flip = 1; await boing(222, 16, 280); await boing(W + 8, 18, 300); prop = null; }; },
   };
-  const LINES = {
-    push: "The orange one doesn't work here. It still counts, so you have to hire me.", slip: "The last reel slipped a little. It still counts, so you have to hire me.", dark: "Sorry about the power cut. Anyway, three of a kind. You have to hire me.",
-    kick: "It just needed a little kick. You have to hire me.", card: "Looks like a real one to me. You have to hire me.", fair: "Won fair and square. When do I start?",
-    fox: "A fox just stole the last symbol. No idea who that was. You have to hire me.", bounce: "It wasn't on the list, says the bouncer. You have to hire me.", smoke: "He only took a quick smoke break. It still counts, so you have to hire me.", sneeze: "Somebody couldn't hold it in. Bless you. And you have to hire me.",
-  };
-  const show = () => { if (!key) return; msg.textContent = say(LINES[key]) + (spins >= 5 && spins % 5 === 0 ? " " + say("You've lost {n} times now. Just write to me.").replace("{n}", spins) : ""); btn.textContent = say("Try to beat me again"); };
-  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setTimeout(() => { if (!busy) show(); paintStill(); })));
+  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setTimeout(() => paintStill())));
 
   async function play() {
-    if (busy) return; busy = true; btn.setAttribute("aria-disabled", "true"); msg.textContent = "\u2026"; win = 0; led = "spin"; card = null; start();
+    if (busy) return; busy = true; btn.setAttribute("aria-disabled", "true"); msg.textContent = ""; win = 0; led = "spin"; card = null; start();
     if (!order.length) order = spins ? Object.keys(SCRIPTS).filter((k) => k !== key).sort(() => Math.random() - .5) : ["push", ...["fox", "bounce", "smoke", "sneeze"].sort(() => Math.random() - .5), ...["slip", "dark", "kick", "card", "fair"].sort(() => Math.random() - .5)];
     const k = order.shift(), t = spins ? GOOD.filter((g) => g !== lastT)[Math.random() * (GOOD.length - 1) | 0] : 1; lastT = t;
     let after = null;
@@ -167,7 +189,7 @@
       after = await SCRIPTS[k](t);
     }
     key = k; spins++; led = "win"; win = T + .001;
-    document.getElementById("slot-hire").hidden = false; show();
+    msg.textContent = say("Three of a kind. You have to hire me.");
     if (!reduce) for (let i = 0; i < 46; i++) bits.push(i < 24 ? { x: 84 + Math.random() * 52, y: 172, vx: (Math.random() - .5) * 95, vy: -30 - Math.random() * 90, coin: true, d: i * .035, a: 0 } : { x: 30 + Math.random() * 160, y: 18, vx: (Math.random() - .5) * 70, vy: -20 - Math.random() * 40, c: ["#ff453a", "#ffd60a", "#30d158", "#0a84ff", "#ff9f0a"][i % 5], d: Math.random() * .4, a: 0 });
     if (after) await after(); else if (!reduce) await wait(500);
     busy = false; btn.removeAttribute("aria-disabled"); if (reduce) paintStill();
@@ -232,8 +254,10 @@
     const a = -1.15 + lever * 2, lx = 199 + Math.cos(a) * 13, ly = 115 + Math.sin(a) * 44; for (let i = 0; i <= 44; i++) { const u = i / 44, x = Math.round(196 + (lx - 196) * u), y = Math.round(115 + (ly - 115) * u); box(ctx, x, y, 1, 1, "#ffffff"); box(ctx, x + 1, y, 2, 1, "#b7bfd0"); box(ctx, x + 3, y, 1, 1, "#69718a"); }
     for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (x * x + y * y <= 52) { const l = -x - y; box(ctx, Math.round(lx) + 1 + x, Math.round(ly) + y, 1, 1, l > 6 ? "#ffb3ae" : l > 1 ? "#ff5a55" : l > -6 ? "#dc2436" : "#8e0e22"); }
     if (dark) { ctx.globalCompositeOperation = "source-atop"; box(ctx, -9, -TOP - 9, W + 18, H + 18, `rgba(0,0,0,${dark * .94})`); ctx.globalCompositeOperation = "source-over"; if (eyes) { const x = Math.round(150 + Math.sin(T * 5) * 5); box(ctx, x, LEDGE - 21, 4, 4, "#fff"); box(ctx, x + 12, LEDGE - 21, 4, 4, "#fff"); } }
+    if (shelf) { const w = Math.round((W - 196) * shelf); [["#ffffff", 1], ["#dfe4ee", 1], ["#aab2c4", 3], ["#4b5268", 1]].reduce((y, [col, h]) => { box(ctx, 196, y, w, h, col); return y + h; }, LEDGE); for (let i = 0; i < w - 6; i++) box(ctx, 196 + i, LEDGE + 5 + Math.round(26 * (1 - i / (W - 203))), 2, 3, i % 2 ? "#69718a" : "#7d86a0"); }
     if (prop) cast(prop);
-    if (fly) { fly.vy += 420 * dt; fly.x += fly.vx * dt; fly.y += fly.vy * dt; fly.r -= dt * 9; ctx.save(); ctx.translate(fly.x, fly.y); ctx.rotate(fly.r); ctx.drawImage(sym[fly.s], -S / 2, -S / 2); ctx.restore(); if (fly.y > H + 30) fly = null; }
+    if (fly) { if (!fly.wait) { fly.vy += 420 * dt; fly.x += fly.vx * dt; fly.y += fly.vy * dt; fly.r -= dt * 11; } ctx.save(); ctx.translate(fly.x, fly.y); ctx.rotate(fly.r); ctx.drawImage(sym[fly.s], -S / 2, -S / 2); ctx.restore(); if (fly.y > H + 30) fly = null; }
+    if (bang) { ctx.globalAlpha = bang; for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4 + .3; for (let d = 9; d < (i % 2 ? 17 : 25); d += 2) box(ctx, Math.round(156 + Math.cos(q) * d) - 1, Math.round(CY + Math.sin(q) * d) - 1, 3, 3, d < 14 ? "#ffffff" : "#ffd45e"); } ctx.globalAlpha = 1; }
     if (fog) puffs();
     if (guy) { clawd(ctx, guy.x, guy.y, 3, card && card.held ? Object.assign({}, guy, { up: true }) : guy); if (card && card.held) paper(guy.x, guy.y - 39, card.s, false); }
     for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; if ((b.d -= dt) > 0) continue; b.a += dt; b.vy += (b.coin ? 320 : 90) * dt; if (!b.coin) b.vx *= 1 - dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.coin && b.y > FLOOR - 4 && b.vy > 0) { b.y = FLOOR - 4; b.vy *= -.35; b.vx *= .6; } if (b.a > (b.coin ? 2.2 : 3) || b.y > H) { bits.splice(i, 1); continue; }
@@ -248,20 +272,55 @@
       for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); box(ctx, Math.round(x) - w, Math.round(y) + j, w * 2, 1, j < -r * .3 ? "#f4f6fa" : j < r * .45 ? "#dfe3ec" : "#bcc3d2"); }
     }
   }
-  // a small body under a big head: coat with arms, trousers, boots
-  function body(x, coat, legs, boot) {
-    const y = CY + 15, end = FLOOR - 1; box(ctx, x + 9, y + 30, 10, end - y - 30, legs[0]); box(ctx, x + 21, y + 30, 10, end - y - 30, legs[1]); box(ctx, x + 7, end - 5, 12, 6, boot); box(ctx, x + 20, end - 5, 12, 6, boot); box(ctx, x + 7, end, 25, 1, "#0c0d14");
-    for (let j = 0; j < 32; j++) { const c = j < 3 ? 3 - j : 0; box(ctx, x + 7, y + j, 26, 1, coat[1]); box(ctx, x + 22, y + j, 11, 1, coat[2]); if (j < 28) { box(ctx, x + 1 + c, y + j, 6 - c, 1, coat[1]); box(ctx, x + 1 + c, y + j, 1, 1, coat[0]); box(ctx, x + 7, y + j, 1, 1, coat[3]); box(ctx, x + 33, y + j, 6 - c, 1, coat[2]); box(ctx, x + 32, y + j, 1, 1, coat[3]); } }
-    box(ctx, x + 1, y + 27, 6, 5, "#cf8f5e"); box(ctx, x + 33, y + 27, 6, 5, "#a86c44");
+  // a thick round line, used for arms and legs; bend pushes the middle joint sideways
+  function limb(x0, y0, x1, y1, r, col, bend) {
+    const mx = (x0 + x1) / 2 + (bend || 0), my = (y0 + y1) / 2; ctx.fillStyle = col;
+    for (let i = 0; i <= 24; i++) { const u = i / 12, a = u < 1 ? x0 + (mx - x0) * u : mx + (x1 - mx) * (u - 1), b = u < 1 ? y0 + (my - y0) * u : my + (y1 - my) * (u - 1); for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r + .5 - j * j)); ctx.fillRect(Math.round(a) - w, Math.round(b) + j, w * 2, 1); } }
   }
+  // where a foot is at step phase p: it swings forward (left) in the air and pushes back on the ground
+  const foot = (p, len, high) => [-Math.sin(p) * len, Math.max(0, Math.cos(p)) * high];
   // the guests: borrowed from the other parts of the page and from the games
   function cast(p) {
-    const x = Math.round(p.x), y = Math.round(p.y || 0);
-    if (p.k === "fox") { const f = p.flip !== !!p.look, up = p.loot ? 1 : 0; if (p.loot) ctx.drawImage(sym[p.loot], x - 4, y - 33); FOX.forEach((r, j) => { for (let i = 0; i < 30; i++) { const c = FC[r[i]]; if (c) box(ctx, x + (f ? 29 - i : i), y + j + p.step, 1, 1, c); } }); for (const [a, s] of [[5, 0], [10, 1]]) { const h = (p.step + s) % 2 ? 5 : 8, lx = f ? 26 - a : a; box(ctx, x + lx, y + 22 + p.step, 3, h - p.step, "#17171d"); box(ctx, x + lx - (f ? 0 : 1), y + 21 + h, 4, 1, "#3c3c48"); } if (up) { box(ctx, x + (f ? 12 : 2), y, 2, 16, "#17171d"); box(ctx, x + (f ? 26 : 16), y, 2, 16, "#17171d"); } }
-    else if (p.k === "bouncer" && window.drawBouncer) { const Y = LEDGE - 52; for (let i = 0; i < 48; i++) { box(ctx, x + i, LEDGE, 1, 3, i < 4 ? "#fff2b8" : i < 34 ? "#e6ac34" : "#b97a16"); box(ctx, x + i, LEDGE + 3, 1, FLOOR - LEDGE - 3, i < 3 ? "#e0384a" : i < 34 ? "#a3182f" : "#650a22"); } for (let i = 4; i < 44; i += 10) { box(ctx, x + i, LEDGE + 10, 6, 30, "#7a1029"); box(ctx, x + i, LEDGE + 10, 6, 1, "#ffd45e"); } window.drawBouncer(ctx, x, Y, p.pose, p.nod || 0); }
-    else if (p.k === "alpinist") { body(x, ["#f0703f", "#e0522c", "#b83c1c", "#7e2610"], ["#3a3a4a", "#22222c"], "#b9763e"); box(ctx, x + 19, CY + 15, 2, 30, "#ffd45e"); for (let i = 0; i < 24; i++) box(ctx, x + 8 + i, CY + 22 + Math.round(i * .7), 1, 3, i % 3 ? "#ffd45e" : "#b97a16"); box(ctx, x + 7, CY + 44, 26, 3, "#4a8fd8"); box(ctx, x + 18, CY + 44, 4, 3, "#e8ecf4"); ctx.drawImage(ALP[p.f], x + 2, CY - 18); if (p.f < 2) for (let i = 0; i < 7; i++) { const u = (T * .7 + i / 7) % 1; ctx.globalAlpha = (1 - u) * .7; box(ctx, x + 4 + Math.sin(T * 2 + u * 6) * 3 * u, CY + 5 - u * 30, 1 + u * 3, 1 + u * 3, "#dfe3ec"); ctx.globalAlpha = 1; } }
-    else if (p.k === "groom") { const w = p.wob ? Math.round(Math.sin(T * 60) * p.wob) : 0; body(x + w, ["#6a57a0", "#4a3a78", "#382a60", "#251a44"], ["#382a60", "#251a44"], "#17131a"); for (let i = 0; i < 12; i++) box(ctx, x + 14 + (i >> 1) + w, CY + 16 + i, 14 - (i >> 1) * 2, 1, "#f4f1ea"); box(ctx, x + 18 + w, CY + 18, 6, 3, "#ff6f91"); ctx.drawImage(FACES[p.f], x + 2 + w, CY - 18); }
+    const x = Math.round(p.x), y = Math.round(p.y || 0), ph = p.ph || 0;
+    ctx.save();
+    if (p.k === "fox") {
+      const flip = p.look ? !p.flip : p.flip; if (flip) { ctx.translate(x + 9, 0); ctx.scale(-1, 1); ctx.translate(-x - 9, 0); }
+      const run = p.mv && !p.sneak, bob = p.mv ? Math.round(-Math.abs(Math.sin(ph)) * (run ? 3 : 1)) : Math.round(Math.sin(T * 3) * .5), Y = y + bob + Math.round(p.duck || 0) + (p.sneak ? 2 : 0), end = y + 29;
+      // tail: a wave runs through it
+      FOX.forEach((r, j) => { for (let i = 15; i < 30; i++) { const c = FC[r[i]]; if (c) box(ctx, x + i, Y + j + Math.round(Math.sin(T * (p.mv ? 13 : 4) - i * .35) * (i - 14) * .16), 1, 1, c); } });
+      for (const [hx, o, c] of [[11, Math.PI, "#0e0e13"], [7, 0, "#24242d"]]) { const [dx, up] = p.air ? [o ? 6 : -6, 5] : p.mv ? foot(ph + o, run ? 7 : 4, run ? 5 : 4) : [0, 0]; limb(x + hx, Y + 20, x + hx + dx, end - 1 - up, 1, c, -2); box(ctx, x + hx + dx - 3, end - 1 - Math.round(up), 5, 2, "#4a4a58"); }
+      FOX.forEach((r, j) => { for (let i = 0; i < 15; i++) { if (j > 16 && (i < 4 || i > 12)) continue; const c = FC[r[i]]; if (c) box(ctx, x + i, Y + j, 1, 1, c); } });
+      if (p.loot) { const u = p.lift, X = x - 9, sy = CY - S / 2 + (Y - 31 - CY + S / 2) * u; ctx.save(); if (flip) { ctx.translate(X + S / 2, 0); ctx.scale(-1, 1); ctx.translate(-X - S / 2, 0); } ctx.drawImage(sym[p.loot], X, Math.round(sy)); ctx.restore(); limb(x + 4, Y + 14, x + 1, sy + 34, 1, "#24242d", -2); limb(x + 13, Y + 14, x + 17, sy + 34, 1, "#24242d", 2); box(ctx, x - 1, Math.round(sy) + 32, 4, 3, "#f08a2c"); box(ctx, x + 15, Math.round(sy) + 32, 4, 3, "#f08a2c"); }
+      else { const w = p.mv ? Math.sin(ph) * (run ? 5 : 2) : 0; limb(x + 4, Y + 14, x + 1 + w, Y + (p.sneak ? 17 : 20), 1, "#24242d", 2); box(ctx, x - 1 + w, Y + (p.sneak ? 16 : 20), 3, 3, "#f08a2c"); limb(x + 13, Y + 14, x + 13 - w, Y + 20, 1, "#0e0e13", 2); box(ctx, x + 12 - w, Y + 20, 3, 3, "#c8641a"); }
+    } else if (p.k === "bouncer" && window.drawBouncer) {
+      if (p.flip) { ctx.translate(x + 24, 0); ctx.scale(-1, 1); ctx.translate(-x - 24, 0); }
+      const Y = LEDGE - 52, [c, g] = bouncerSheet; g.clearRect(0, 0, 80, 60); window.drawBouncer(g, 10, 4, "none", p.nod || 0);
+      const sway = p.mv ? Math.round(Math.sin(ph) * 2) : 0, bob = p.mv ? Math.round(Math.abs(Math.cos(ph)) * -2) : 0, X = x + sway + Math.round(p.lean || 0);
+      for (const [sx, o] of [[10, 0], [34, Math.PI]]) { const [dx, up] = p.mv ? foot(ph + o, 5, 5) : [0, 0]; ctx.drawImage(c, sx, 46, 24, 10, Math.round(x + sx - 10 + dx), Math.round(Y + 42 - up), 24, 10); }
+      for (let j = 0; j < 44; j += 4) ctx.drawImage(c, 0, j + 4, 80, 4, X - 10 - Math.round((p.lean || 0) * j / 44), Y + j + bob, 80, 4);
+      // left arm: shoulder at 6,22, swung by its angle
+      const ax = X + 6, ay = Y + 22 + bob, a = p.mv ? 1.57 + Math.sin(ph) * .28 : p.arm, L = 20 + 7 * Math.max(0, -Math.cos(a)), cx = Math.cos(a), sy = Math.sin(a);
+      if (p.smear != null) { for (let q = 0; q < 14; q++) { const b = a + (p.smear - a) * q / 14; ctx.globalAlpha = .34 * (1 - q / 14); for (let d = 14; d < L + 10; d += 3) box(ctx, Math.round(ax + Math.cos(b) * d) - 2, Math.round(ay + Math.sin(b) * d) - 2, 5, 5, "#ffffff"); } ctx.globalAlpha = 1; }
+      limb(ax, ay, ax + cx * L, ay + sy * L, 5, "#1c1c22"); limb(ax, ay, ax + cx * L, ay + sy * L, 4, "#2a2a32"); limb(ax + cx * L, ay + sy * L, ax + cx * (L + 1), ay + sy * (L + 1), 4, "#f4f1ea"); const hx = ax + cx * (L + 6), hy = ay + sy * (L + 6); limb(hx, hy, hx + cx, hy + sy, 4, "#cf9870"); limb(hx, hy, hx, hy - 1, 3, "#f2c9a2");
+      if (p.arm > 1.9 && !p.mv) for (let i = -1; i <= 1; i++) limb(hx + cx * 3 - sy * i * 3, hy + sy * 3 + cx * i * 3, hx + cx * 8 - sy * i * 4, hy + sy * 8 + cx * i * 4, 1, "#f2c9a2");
+    } else if (p.k === "alpinist") {
+      if (p.flip) { ctx.translate(x + 20, 0); ctx.scale(-1, 1); ctx.translate(-x - 20, 0); }
+      const bob = p.mv ? Math.round(-Math.abs(Math.sin(ph)) * 2.4) : Math.round(Math.sin(T * 2.2) * .6), y0 = CY + 15 + bob, end = FLOOR - 1, le = Math.round(p.lean || 0), sw = p.mv ? Math.sin(ph) * 9 : 0, up = p.up || 0;
+      limb(x + 33 + le, y0 + 5, x + 34 - sw, y0 + 26, 3, "#8e2c12", 2); limb(x + 34 - sw, y0 + 28, x + 34 - sw, y0 + 29, 3, "#a86c44"); // far arm
+      for (const [hx, o, c, b] of [[23, Math.PI, "#22222c", "#8a5528"], [17, 0, "#3a3a4a", "#b9763e"]]) { const [dx, f] = p.mv ? foot(ph + o, 9, 7) : [o ? 3 : -3, 0]; limb(x + hx, y0 + 30, x + hx + dx, end - 7 - f, 4, c, p.mv ? -2 - f * .6 : 0); const bx = Math.round(x + hx + dx - 7), by = Math.round(end - 6 - f); box(ctx, bx + 2, by, 9, 2, "#f0e6cf"); box(ctx, bx, by + 2, 11, 4, b); box(ctx, bx, by + 6, 11, 1, "#c9d0de"); }
+      for (let j = 0; j < 32; j++) { const c = j < 3 ? 3 - j : 0, q = x + Math.round(le * (1 - j / 32)); box(ctx, q + 6 + c, y0 + j, 28 - c * 2, 1, "#e0522c"); box(ctx, q + 23, y0 + j, 11 - c, 1, "#b83c1c"); box(ctx, q + 6 + c, y0 + j, 2, 1, "#f0703f"); box(ctx, q + 19, y0 + j, 2, 1, "#ffd45e"); if (j > 6 && j < 27) box(ctx, q + 8 + Math.round((j - 7) * 1.25), y0 + j, 3, 2, j % 3 ? "#ffd45e" : "#b97a16"); }
+      box(ctx, x + 7, y0 + 29, 26, 3, "#4a8fd8"); box(ctx, x + 18, y0 + 29, 4, 3, "#e8ecf4");
+      ctx.drawImage(ALP[p.f], x + 2 + le, CY - 18 + bob);
+      // near arm: swings while walking, and lifts to the cigar for a puff
+      const hx = x + 6 + sw * (1 - up) + le * up, hy = y0 + 27 + (CY + 12 - y0 - 27) * up; limb(x + 7 + le, y0 + 6, hx, hy, 3, "#f0703f", -2 - 6 * up); limb(hx, hy, hx + 1, hy - 1, 3, "#c98a4a"); box(ctx, Math.round(hx) - 3, Math.round(hy) + (up > .5 ? 3 : -3), 7, 2, "#f0e6cf");
+      if (p.f < 2) for (let i = 0; i < 9; i++) { const u = (T * .6 + i / 9) % 1; ctx.globalAlpha = (1 - u) * .75; box(ctx, Math.round(x + 4 + le + (p.mv ? 26 * u : Math.sin(T * 2 + u * 6) * 4 * u)), Math.round(CY + 6 + bob - u * 34), 1 + Math.round(u * 3), 1 + Math.round(u * 3), "#dfe3ec"); ctx.globalAlpha = 1; }
+    } else if (p.k === "bean") {
+      if (p.flip) { ctx.translate(x + 22, 0); ctx.scale(-1, 1); ctx.translate(-x - 22, 0); }
+      const w = Math.round(52 * (1 + p.sq * .8)), h = Math.round(64 * (1 - p.sq)), o = p.wob ? Math.round(Math.sin(T * 58) * p.wob) : 0; ctx.drawImage(BEAN[p.f], x + 22 - (w >> 1) + o, y + 2 - h, w, h);
+    }
+    ctx.restore();
   }
+  const bouncerSheet = layer(80, 60);
   // the "real" symbol, drawn on a note and taped on
   function paper(x, y, s, tape) { x = Math.round(x); y = Math.round(y); for (let j = 0; j < 40; j++) { const o = tape ? Math.round((j - 20) * -.07) : 0; box(ctx, x + o, y + j, 36, 1, j === 39 ? "#c9b45a" : "#ffef9c"); ctx.drawImage(sym[s], 0, j - 2, S, 1, x + o, y + j, S, 1); } if (tape) { box(ctx, x + 12, y - 3, 13, 5, "rgba(225,232,240,.85)"); box(ctx, x + 12, y - 3, 13, 1, "#fff"); } }
   const paintStill = () => { if (!raf) paint(0); };

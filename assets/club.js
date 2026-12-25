@@ -75,7 +75,7 @@
     // left arm: resting, wound up, or slapping
     if (pose === "wind") { r(-2, 17, 9, 9, SUIT); r(-4, 4, 7, 16, SUIT); r(-4, 4, 1, 16, EDGE); r(-4, 2, 7, 2, CUFF); r(-5, -6, 9, 8, SK); r(-5, -9, 2, 3, SK); r(-2, -10, 2, 4, SK); r(1, -9, 2, 3, SK); r(4, -4, 2, 3, SK); r(-5, 1, 9, 1, SH); }
     else if (pose === "slap") { r(-12, 19, 18, 8, SUIT); r(-12, 19, 18, 1, EDGE); r(-14, 19, 2, 8, CUFF); r(-22, 18, 8, 9, SK); r(-26, 18, 4, 2, SK); r(-27, 21, 5, 2, SK); r(-26, 24, 4, 2, SK); r(-19, 15, 3, 3, SK); r(-22, 26, 8, 1, SH); }
-    else { r(0, 19, 7, 20, SUIT); r(0, 19, 1, 20, EDGE); r(7, 21, 1, 18, DARK); r(0, 39, 7, 2, CUFF); r(0, 41, 7, 6, SK); r(4, 43, 3, 2, HI); r(0, 46, 6, 1, SH); r(1, 44, 1, 2, SH); r(3, 44, 1, 2, SH); }
+    else if (pose !== "none") { r(0, 19, 7, 20, SUIT); r(0, 19, 1, 20, EDGE); r(7, 21, 1, 18, DARK); r(0, 39, 7, 2, CUFF); r(0, 41, 7, 6, SK); r(4, 43, 3, 2, HI); r(0, 46, 6, 1, SH); r(1, 44, 1, 2, SH); r(3, 44, 1, 2, SH); }
     // head: egg-shaped, jaw wider than the skull, no neck
     const q = pen(c, X, Y + nod);
     q(10, 6, 3, 5, SK); q(35, 6, 3, 5, SH); q(11, 7, 1, 3, SH);
