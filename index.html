@@ -443,10 +443,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .tl li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .tl li::before{content:"";position:absolute;left:-25px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#3a3a3c;border:2px solid #000}
 .tl li.now::before{background:var(--green)}
-/* pixel monuments with waving flags: 12 frames of 66 x 40, one place per row */
-.place{--h:2px;flex:none;width:calc(66*var(--h));height:calc(40*var(--h));background:url(assets/places.png?v=1) 0 calc(var(--r)*-40*var(--h))/calc(792*var(--h)) calc(200*var(--h)) no-repeat;image-rendering:pixelated;animation:place 1.5s steps(12) calc(var(--r)*-.37s) infinite}
-@keyframes place{to{background-position-x:calc(-792*var(--h))}}
-@media (max-width:760px){.place{--h:1.5px}}
+/* pixel monuments with waving flags: 16 frames of 144 x 92, one place per row */
+.place{--h:1px;flex:none;width:calc(144*var(--h));height:calc(92*var(--h));background:url(assets/places.png?v=2) 0 calc(var(--r)*-92*var(--h))/calc(2304*var(--h)) calc(460*var(--h)) no-repeat;animation:place 1.7s steps(16) calc(var(--r)*-.37s) infinite}
+@keyframes place{to{background-position-x:calc(-2304*var(--h))}}
+@media (max-width:760px){.place{--h:.75px}}
 @media (prefers-reduced-motion:reduce){.place{animation:none}}
 .tl b{display:block}.tl span{display:block;color:var(--muted);font-size:.92rem;text-wrap:balance}
 .sheet-art video{width:100%;height:100%;object-fit:cover;display:block}
