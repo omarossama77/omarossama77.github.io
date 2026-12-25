@@ -5,7 +5,7 @@
   if (!cv || !btn) return;
   const W = 240, H = 206, TOP = 10, reduce = matchMedia("(prefers-reduced-motion:reduce)").matches, say = (s) => (typeof tr === "function" ? tr(s) : s);
   cv.width = W * 2; cv.height = H * 2;
-  let ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
   const layer = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
   const box = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 
@@ -191,17 +191,22 @@
     key = k; spins++; led = "win"; win = T + .001;
     msg.textContent = say("Three of a kind. You have to hire me.");
     if (!reduce) party.go();
-    if (!reduce) for (let i = 0; i < 100; i++) bits.push(i < 60 ? { x: 84 + Math.random() * 52, y: 172, vx: (Math.random() - .5) * 95, vy: -30 - Math.random() * 90, coin: true, d: i * .035, a: 0 } : { x: 30 + Math.random() * 160, y: 18, vx: (Math.random() - .5) * 70, vy: -20 - Math.random() * 40, c: ["#ff453a", "#ffd60a", "#30d158", "#0a84ff", "#ff9f0a"][i % 5], d: Math.random() * .4, a: 0 });
+    if (!reduce) for (let i = 0; i < 46; i++) bits.push(i < 24 ? { x: 84 + Math.random() * 52, y: 172, vx: (Math.random() - .5) * 95, vy: -30 - Math.random() * 90, coin: true, d: i * .035, a: 0 } : { x: 30 + Math.random() * 160, y: 18, vx: (Math.random() - .5) * 70, vy: -20 - Math.random() * 40, c: ["#ff453a", "#ffd60a", "#30d158", "#0a84ff", "#ff9f0a"][i % 5], d: Math.random() * .4, a: 0 });
     if (after) await after(); else if (!reduce) await wait(500);
     busy = false; btn.removeAttribute("aria-disabled"); if (reduce) paintStill();
   }
 
   // ---- the title: a sign with a light bulb in every pixel of the letters ----
   const sc = document.querySelector(".slot-sign"), SW = 280, SH = 122;
-  let signText = "", signTick = -1, signBase = null, bulbs = [], frameBulbs = [];
+  let signText = "", signTick = -1, signBase = null, signAt = 0, hiredArt = null, bulbs = [], frameBulbs = [];
   if (sc) { sc.width = SW * 2; sc.height = SH * 2; }
   const wide = (l) => [...l].reduce((a, ch) => a + (ch === " " ? 4 : 6), -1);
-  const buildSign = (words) => {
+  const paintCells = (q, cells) => {
+    for (let o = 4; o > 0; o--) cells.forEach(([x, y, k]) => box(q, x + o - 1, y + o - 1, k + 2, k + 2, o > 2 ? "#0c0206" : "#7d4e0b"));
+    cells.forEach(([x, y, k]) => box(q, x - 1, y - 1, k + 2, k + 2, "#ffd45e"));
+    cells.forEach(([x, y, k, , , j]) => box(q, x, y, k, k, ["#ff6b66", "#f4505a", "#e63c4c", "#d42c42", "#bf2039", "#a81932", "#92132b"][j]));
+  };
+  const buildSign = (words, bare) => {
     const [c2, g] = layer(SW, SH), cells = []; signBase = c2; signText = words; bulbs = []; frameBulbs = [];
     // panel with a gold frame and round corners
     const slab = (m, r, paint) => { for (let y = m; y < SH - m; y++) { const d = Math.min(y - m, SH - m - 1 - y), cut = d < r ? Math.round(r - Math.sqrt(r * r - (r - d) ** 2)) : 0; box(g, m + cut, y, SW - 2 * (m + cut), 1, paint((y - m) / (SH - 2 * m))); } };
@@ -209,28 +214,27 @@
     for (let y = 40; y < SH - 13; y++) for (let x = 13; x < SW - 13; x++) if ((y - 40) / 60 * 16 > [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][(y & 3) * 4 + (x & 3)]) box(g, x, y, 1, 1, "#220712");
     for (let i = 0; i < 90; i++) box(g, 14 + (i * 67) % (SW - 28), 14 + (i * 41) % (SH - 28), 1, 1, "#3d1022");
     // letters: each line is scaled to fill the sign
-    const lines = words.split("|"), cols = lines.map((l) => wide(l)), ks = cols.map((c) => Math.min(6, Math.floor((SW - 34) / c))), full = ks.reduce((a, k) => a + k * 7, 0) + 9 * (lines.length - 1); let y0 = Math.round((SH - full) / 2), n = 0;
+    const lines = words.split("|"), cols = lines.map((l) => wide(l)), ks = cols.map((c) => Math.min(lines.length > 1 ? 6 : 7, Math.floor((SW - 34) / c))), full = ks.reduce((a, k) => a + k * 7, 0) + 9 * (lines.length - 1); let y0 = Math.round((SH - full) / 2), n = 0;
     lines.forEach((l, li) => { const k = ks[li]; let x0 = Math.round((SW - cols[li] * k) / 2); for (const ch of l) { const f = FONT[ch] || FONT[" "]; for (let i = 0; i < 5; i++) { const b = parseInt(f.substr(i * 2, 2), 16); for (let j = 0; j < 7; j++) if (b >> j & 1) cells.push([x0 + i * k, y0 + j * k, k, n, i, j]); } if (ch !== " ") n++; x0 += (ch === " " ? 4 : 6) * k; } y0 += k * 7 + 9; });
-    for (let o = 4; o > 0; o--) cells.forEach(([x, y, k]) => box(g, x + o - 1, y + o - 1, k + 2, k + 2, o > 2 ? "#0c0206" : "#7d4e0b"));
-    cells.forEach(([x, y, k]) => box(g, x - 1, y - 1, k + 2, k + 2, "#ffd45e"));
-    cells.forEach(([x, y, k, , , j]) => box(g, x, y, k, k, ["#ff6b66", "#f4505a", "#e63c4c", "#d42c42", "#bf2039", "#a81932", "#92132b"][j]));
-    cells.forEach(([x, y, k, ch, i, j]) => bulbs.push([x + (k >> 1) - 1, y + (k >> 1) - 1, k > 4 ? 3 : 2, ch, i, j]));
+    if (bare) { hiredArt = []; for (let q = 0; q < n; q++) { const own = cells.filter((a) => a[3] === q), k = own[0][2], r = k >> 1, m = (k - r) >> 1, [a, p1] = layer(SW, SH), [b, p2] = layer(SW, SH); paintCells(p1, own); p2.drawImage(a, 0, 0); own.forEach(([x, y]) => { box(p1, x + m, y + m, r, r, "#7f1c2f"); box(p2, x + m - 1, y + m, r + 2, r, "#ffb84a"); box(p2, x + m, y + m - 1, r, r + 2, "#ffb84a"); box(p2, x + m, y + m, r, r, "#fffbe2"); }); hiredArt.push([a, b]); } } else paintCells(g, cells);
+    if (!bare) cells.forEach(([x, y, k, ch, i, j]) => bulbs.push([x + (k >> 1) - 1, y + (k >> 1) - 1, k > 4 ? 3 : 2, ch, i, j]));
     bulbs.letters = n;
     // bulbs in the red border
     const X = [], stepX = (SW - 32) / 26, stepY = (SH - 32) / 9; for (let i = 0; i <= 26; i++) X.push([16 + i * stepX, 5]); X.push([SW - 8, 9]); for (let i = 0; i <= 9; i++) X.push([SW - 6, 16 + i * stepY]); X.push([SW - 8, SH - 10]); for (let i = 26; i >= 0; i--) X.push([16 + i * stepX, SH - 6]); X.push([8, SH - 10]); for (let i = 9; i >= 0; i--) X.push([5, 16 + i * stepY]); X.push([8, 9]);
     frameBulbs = X.map(([x, y]) => [Math.round(x), Math.round(y)]);
   };
   const paintSign = () => {
-    if (!sc) return; const words = say("GAMBLE|MY HIRING"), tick = Math.floor(T * 16); if (words === signText && tick === signTick && !reduce) return; if (words !== signText) buildSign(words); signTick = tick;
-    const g = sc.getContext("2d"), party = win && T - win < 3.5, c = T % 9, L = bulbs.letters; g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, SW, SH); g.drawImage(signBase, 0, 0);
+    if (!sc) return; const hired = win && !reduce && T - win < 3.6, words = say(hired ? "HIRED!" : "GAMBLE|MY HIRING"), tick = Math.floor(T * 16); if (words === signText && tick === signTick && !reduce && !hired) return; if (words !== signText) { buildSign(words, hired); signAt = T; } signTick = tick;
+    const g = sc.getContext("2d"), c = (T - signAt) % 9, L = bulbs.letters; g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, SW, SH); g.drawImage(signBase, 0, 0);
+    if (hired) { g.save(); g.beginPath(); g.rect(12, 12, SW - 24, SH - 24); g.clip(); hiredArt.forEach((im, i) => { const u = Math.min(1, Math.max(0, (T - win - i * .08) / .55)), n = 7.5625, y = u < 1 / 2.75 ? n * u * u : u < 2 / 2.75 ? n * (u - 1.5 / 2.75) ** 2 + .75 : u < 2.5 / 2.75 ? n * (u - 2.25 / 2.75) ** 2 + .9375 : n * (u - 2.625 / 2.75) ** 2 + .984; if (u) g.drawImage(im[u < 1 || (Math.floor(T * 4) + i) % 3 ? 1 : 0], 0, Math.round((y - 1) * 100)); }); g.restore(); }
     bulbs.forEach(([x, y, r, ch, i, j]) => {
       // one round: letters switch on one after the other, glow, a light sweeps across, two blinks
-      let on = reduce ? 1 : party ? (tick >> 2) % 2 : c < 1.8 ? (ch < c / 1.8 * L + .5 ? 1 : 0) : c < 7.6 ? 1 : (c * 3 | 0) % 2;
-      const hot = on && !reduce && !party && c > 2.4 && c < 6.6 && Math.abs(x - ((c - 2.4) % 2.1) / 2.1 * (SW + 60) + 30 - j) < 9; if (on && ch === 3 && !party && !reduce && c > 4 && c < 4.7 && tick % 3 === 0) on = 0; // a loose contact
+      let on = reduce ? 1 : c < 1.8 ? (ch < c / 1.8 * L + .5 ? 1 : 0) : c < 7.6 ? 1 : (c * 3 | 0) % 2;
+      const hot = on && !reduce && c > 2.4 && c < 6.6 && Math.abs(x - ((c - 2.4) % 2.1) / 2.1 * (SW + 60) + 30 - j) < 9; if (on && ch === 3 && !reduce && c > 4 && c < 4.7 && tick % 3 === 0) on = 0; // a loose contact
       if (on) { g.fillStyle = hot ? "rgba(255,240,180,.75)" : "rgba(255,190,90,.38)"; g.fillRect(x - 1, y, r + 2, r); g.fillRect(x, y - 1, r, r + 2); }
       box(g, x, y, r, r, on ? (hot ? "#ffffff" : "#ffe27a") : "#5c0f1e"); box(g, x, y, r - 1, r - 1, on ? "#fffbe2" : "#7f1c2f");
     });
-    frameBulbs.forEach(([x, y], i) => { const on = reduce || (party ? (i + (tick >> 2)) % 2 : (i - (tick >> 1) % 3 + 300) % 3 !== 0); if (on) { g.fillStyle = "rgba(255,190,90,.4)"; g.fillRect(x - 3, y - 1, 6, 3); g.fillRect(x - 1, y - 3, 3, 6); } box(g, x - 2, y - 1, 4, 2, on ? "#ffd45e" : "#5a2410"); box(g, x - 1, y - 2, 2, 4, on ? "#ffd45e" : "#5a2410"); box(g, x - 1, y - 1, 2, 2, on ? "#ffffff" : "#8a4a20"); });
+    frameBulbs.forEach(([x, y], i) => { const on = reduce || (hired ? (i + (tick >> 2)) % 2 : (i - (tick >> 1) % 3 + 300) % 3 !== 0); if (on) { g.fillStyle = "rgba(255,190,90,.4)"; g.fillRect(x - 3, y - 1, 6, 3); g.fillRect(x - 1, y - 3, 3, 6); } box(g, x - 2, y - 1, 4, 2, on ? "#ffd45e" : "#5a2410"); box(g, x - 1, y - 2, 2, 4, on ? "#ffd45e" : "#5a2410"); box(g, x - 1, y - 1, 2, 2, on ? "#ffffff" : "#8a4a20"); });
   };
 
   // ---- the button: a big red arcade key in a gold frame, pressed down as long as the reels run ----
@@ -353,82 +357,24 @@
   // the "real" symbol, drawn on a note and taped on
   function paper(x, y, s, tape) { x = Math.round(x); y = Math.round(y); for (let j = 0; j < 40; j++) { const o = tape ? Math.round((j - 20) * -.07) : 0; box(ctx, x + o, y + j, 36, 1, j === 39 ? "#c9b45a" : "#ffef9c"); ctx.drawImage(sym[s], 0, j - 2, S, 1, x + o, y + j, S, 1); } if (tape) { box(ctx, x + 12, y - 3, 13, 5, "rgba(225,232,240,.85)"); box(ctx, x + 12, y - 3, 13, 1, "#fff"); } }
 
-  // ---- the party: covers the whole window for a few seconds, never catches a click ----
+  // ---- one burst of confetti from both bottom corners; never catches a click ----
   const party = (() => {
-    const COL = ["#ff453a", "#ffd60a", "#30d158", "#0a84ff", "#ff9f0a", "#ff6fb5", "#ffffff"], pick = (a) => a[Math.random() * a.length | 0], R = (a, b) => a + Math.random() * (b - a);
-    let c = null, g, w, h, t = 0, end = 0, run = 0, was = 0, bitsP = [], todo = [], letters = [], guests = [], small = false, mid = 0, low = .6, cx = 0, panel = null;
-    const at = (when, fn) => todo.push([when, fn]);
-    // confetti cannon in a corner; dir 1 shoots right, -1 left
-    const cannon = (dir, n) => { for (let i = 0; i < n; i++) { const a = R(.62, 1.42), v = R(.8, 1.9) * h; bitsP.push({ k: i % 9 === 0 ? "ribbon" : i % 7 === 0 ? "coin" : "paper", x: dir > 0 ? -4 : w + 4, y: h * .92, vx: Math.cos(a) * v * dir * (small ? .55 : 1.55), vy: -Math.sin(a) * v, drag: 1.5, g: h * .62, c: pick(COL), s: R(4, 11), o: R(0, 6), z: Math.random() < .3 ? 4 : 3 }); } };
-    const rain = (n) => { for (let i = 0; i < n; i++) bitsP.push({ k: i % 11 === 0 ? "ribbon" : "paper", x: R(0, w), y: R(-h * .35, -4), vx: R(-12, 12), vy: R(30, 60), drag: .3, g: 22, c: pick(COL), s: R(4, 9), o: R(0, 6), z: Math.random() < .3 ? 4 : 3 }); };
-    const rocket = (x, y) => { x *= w; y *= h; bitsP.push({ k: "rocket", x, y: h, x1: x, y1: y, a: 0, life: .5, c: pick(COL.slice(0, 6)) }); };
-    const burst = (x, y, col) => { const n = small ? 34 : 56, big = h * R(.42, .6); for (let i = 0; i < n; i++) { const a = i / n * 6.283, r = i % 3 === 2 ? .5 : 1; bitsP.push({ k: "spark", x, y, vx: Math.cos(a) * big * r, vy: Math.sin(a) * big * r, drag: 2.6, g: h * .13, c: i % 3 === 2 ? "#fff3c9" : col, a: 0, life: R(.9, 1.35) }); } };
-    const hat = (x, y, col) => { for (let j = 0; j < 11; j++) box(g, x - (j >> 1), y - 11 + j, (j >> 1) * 2 + 1, 1, (j >> 1) % 2 ? "#ffffff" : col); box(g, x - 1, y - 13, 3, 3, "#ffd60a"); };
-    // each guest: width, height, and how to draw it dancing with its feet at 0,0
-    const DANCE = {
-      clawd: (b, col) => { const up = Math.abs(Math.sin(b * Math.PI)) * 9; clawd(g, -18, -24 - up, 3, { up: Math.floor(b) % 2 === 0, step: Math.floor(b * 2) % 2, air: up > 3 }); hat(0, -23 - up, col); },
-      bean: (b, col) => { const q = Math.abs(Math.sin(b * Math.PI)), up = q * 15, sq = .16 * (1 - q) - .05, W2 = Math.round(52 * (1 + sq)), H2 = Math.round(64 * (1 - sq)); g.drawImage(BEAN[0], -(W2 >> 1), Math.round(2 - H2 - up), W2, H2); hat(0, Math.round(3 - H2 - up), col); },
-      fox: (b, col) => { g.scale(2, 2); cast({ k: "fox", x: -9, y: -30, mv: 1, ph: b * Math.PI, flip: Math.floor(b / 2) % 2 === 0 }); hat(0, -26 - Math.round(Math.abs(Math.sin(b * Math.PI)) * 3), col); },
-      alpinist: (b, col) => { g.translate(-20, -FLOOR); cast({ k: "alpinist", x: 0, f: 0, mv: 1, ph: b * Math.PI, flip: Math.floor(b / 4) % 2 === 1 }); hat(20, CY - 13 - Math.round(Math.abs(Math.sin(b * Math.PI)) * 2.4), col); },
-      bouncer: (b, col) => { const n = Math.floor(b * 2) % 2; g.translate(-24, -LEDGE - 2); cast({ k: "bouncer", x: Math.round(Math.sin(b * Math.PI / 2) * 3), arm: 4.3 + Math.sin(b * Math.PI) * .45, nod: n }); hat(24 + Math.round(Math.sin(b * Math.PI / 2) * 3), LEDGE - 50 + n, col); },
+    const COL = ["#ff453a", "#ffd60a", "#30d158", "#0a84ff", "#ff9f0a", "#ffffff"], R = (a, b) => a + Math.random() * (b - a);
+    let c = null, g, w, h, t = 0, end = 0, run = 0, was = 0, bitsP = [];
+    const loop = (now) => {
+      const dt = Math.min(.05, Math.max(0, (now - was) / 1000)); was = now; t += dt; bitsP = bitsP.filter((b) => b.y < h + 8); if (t >= end || !bitsP.length) { run = 0; c.remove(); return; }
+      g.clearRect(0, 0, w, h); c.style.opacity = Math.min(1, (end - t) / .5);
+      for (const b of bitsP) { const q = Math.exp(-1.5 * dt); b.vx *= q; b.vy = b.vy * q + h * .55 * dt; b.x += b.vx * dt; b.y += b.vy * dt; const f = Math.sin(t * b.s + b.o), x = Math.round(b.x + Math.sin(t * 2 + b.o) * 3), y = Math.round(b.y), m = Math.max(1, Math.round(Math.abs(f) * b.z)); box(g, x, y, b.z, m, b.c); if (f < 0) box(g, x, y, b.z, m, "rgba(0,0,0,.28)"); }
+      run = requestAnimationFrame(loop);
     };
-    const build = () => {
-      const pw = innerWidth, ph = innerHeight; small = pw < 700; const P = small ? 1.4 : 2; w = Math.round(pw / P); h = Math.round(ph / P); c.width = w; c.height = h; g.imageSmoothingEnabled = false;
-      // giant letters, a bulb in every pixel like the sign
-      const word = say("HIRED!"), cols = wide(word); let k = Math.max(2, Math.min(small ? 7 : 9, Math.floor(w * (small ? .9 : .62) / cols))); // the letters go right under the machine. No room there: they take over the sign, so the winning reels stay visible
-      const m = cv.getBoundingClientRect(), r0 = sc && sc.getBoundingClientRect(); mid = m.bottom / P + 3.5 * k + 1; panel = null;
-      if (mid + 3.5 * k > h - (small ? 82 : 92) && r0) { const q = r0.width / P / SW, pw2 = (SW - 24) * q; panel = [r0.left / P + 12 * q, r0.top / P + 12 * q, pw2, (SH - 24) * q].map(Math.round); k = Math.max(2, Math.min(k, Math.floor(pw2 * .94 / cols))); mid = panel[1] + panel[3] / 2; }
-      const half = 3.5 * k; let x = Math.round(panel ? panel[0] + (panel[2] - cols * k) / 2 : (w - cols * k) / 2); cx = x + cols * k / 2; low = mid > h * .5 ? mid / h : .82;
-      letters = [...word].map((ch, i) => { const [im, q] = layer(5 * k + 8, 7 * k + 8), [glow, q2] = layer(5 * k + 8, 7 * k + 8), cell = []; const f = FONT[ch] || FONT[" "]; for (let a = 0; a < 5; a++) { const b = parseInt(f.substr(a * 2, 2), 16); for (let j = 0; j < 7; j++) if (b >> j & 1) cell.push([2 + a * k, 2 + j * k, j]); }
-        for (let o = 5; o > 0; o--) cell.forEach(([a, b]) => box(q, a - 1 + o, b - 1 + o, k + 2, k + 2, o > 3 ? "#0c0206" : "#7d4e0b")); cell.forEach(([a, b]) => box(q, a - 1, b - 1, k + 2, k + 2, "#ffd45e")); cell.forEach(([a, b, j]) => box(q, a, b, k, k, ["#ff6b66", "#f4505a", "#e63c4c", "#d42c42", "#bf2039", "#a81932", "#92132b"][j]));
-        const r = Math.max(1, Math.round(k * .5)), m = (k - r) >> 1; q2.drawImage(im, 0, 0); cell.forEach(([a, b]) => { box(q, a + m, b + m, r, r, "#7f1c2f"); box(q2, a + m - 1, b + m, r + 2, r, "#ffb84a"); box(q2, a + m, b + m - 1, r, r + 2, "#ffb84a"); box(q2, a + m, b + m, r, r, "#fffbe2"); });
-        const l = { im, glow, x: x - 2, y: Math.round(mid - half), i }; x += (ch === " " ? 4 : 6) * k; return l; });
-      const names = small ? ["clawd", "alpinist", "bean", "fox"] : w > 520 ? ["clawd", "fox", "alpinist", "clawd", "bean", "bouncer", "clawd"] : ["fox", "alpinist", "clawd", "bean", "bouncer"];
-      guests = names.map((n, i) => ({ n, x: Math.round(w * (i + .5) / names.length), col: COL[(i * 2 + 1) % 6 === 1 ? 5 : (i * 2) % 6], d: .45 + Math.abs(i - (names.length - 1) / 2) * .13, o: i % 2 * .5 }));
-    };
-    const draw = (dt) => {
-      g.clearRect(0, 0, w, h); const left = end - t, fade = Math.min(1, t / .3, Math.max(0, left / .7));
-      // the lower half of the page goes dark so the letters and dancers stand out
-      const sh = g.createLinearGradient(0, h * (low - (small || low > .8 ? .13 : .3)), 0, h * Math.min(1, low + .07)); sh.addColorStop(0, "rgba(6,2,8,0)"); sh.addColorStop(1, "rgba(6,2,8," + .86 * fade + ")"); g.fillStyle = sh; g.fillRect(0, 0, w, h);
-      // slow light beams behind the letters
-      g.save(); g.translate(cx, mid); g.globalAlpha = .13 * fade; g.fillStyle = "#ffd45e"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * .35; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * w, Math.sin(a) * w); g.lineTo(Math.cos(a + .22) * w, Math.sin(a + .22) * w); g.fill(); } g.restore();
-      const back = (b) => b.k === "spark" || b.k === "rocket";
-      const one = (b) => {
-        if (b.k === "rocket") { b.a += dt; const u = Math.min(1, b.a / b.life), y = h + (b.y1 - h) * (1 - (1 - u) ** 2); for (let i = 0; i < 6; i++) box(g, Math.round(b.x1), Math.round(y + i * 3), 2, 2, i < 2 ? "#fff3c9" : i < 4 ? b.c : "#6b3a10"); if (u >= 1) { b.dead = 1; burst(b.x1, b.y1, b.c); } return; }
-        const q = Math.exp(-b.drag * dt); b.vx *= q; b.vy = b.vy * q + b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-        if (b.k === "spark") { b.a += dt; const u = b.a / b.life; if (u >= 1) { b.dead = 1; return; } if (u > .6 && Math.random() < .35) return; const z = u < .45 ? 3 : 2; g.globalAlpha = .4; box(g, Math.round(b.x - b.vx * .035), Math.round(b.y - b.vy * .035), 2, 2, b.c); g.globalAlpha = 1; box(g, Math.round(b.x), Math.round(b.y), z, z, u < .15 ? "#ffffff" : b.c); return; }
-        if (b.y > h + 12) { b.dead = 1; return; }
-        const f = Math.sin(t * b.s + b.o), x = Math.round(b.x + Math.sin(t * 2 + b.o) * 3), y = Math.round(b.y);
-        if (b.k === "coin") { const m = Math.max(1, Math.round(Math.abs(f) * 6)); box(g, x - (m >> 1), y, m, 6, "#b97a16"); box(g, x - (m >> 1), y, Math.max(1, m - 1), 5, "#ffd45e"); if (m > 3) box(g, x, y + 1, 1, 3, "#fff6d0"); }
-        else if (b.k === "ribbon") for (let i = 0; i < 9; i++) box(g, x + Math.round(Math.sin(t * 7 + b.o + i * .8) * 3), y - i * 2, 2, 2, b.c);
-        else { const m = Math.max(1, Math.round(Math.abs(f) * b.z)); box(g, x, y, b.z, m, b.c); if (f < 0) { g.globalAlpha = .28; box(g, x, y, b.z, m, "#000"); g.globalAlpha = 1; } }
-      };
-      if (left > .3) while (todo.length && todo[0][0] <= t) todo.shift()[1]();
-      for (const b of bitsP.slice()) if (back(b)) one(b);
-      // dancers pop up from the bottom edge on the beat
-      const beat = t * 2.3, old = ctx; ctx = g;
-      for (const q of guests) { const u = Math.min(1, Math.max(0, (t - q.d) / .4)), v = Math.min(1, Math.max(0, .55 - left) / .5), e = u >= 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2, y = h - 2 + (1 - e) * 115 + v * v * 115; if (u) { g.save(); g.translate(q.x, Math.round(y)); DANCE[q.n](beat + q.o, q.col); g.restore(); } }
-      ctx = old;
-      if (panel) { g.globalAlpha = fade; box(g, ...panel, "#1c0610"); g.globalAlpha = 1; }
-      // letters fall in one by one, bounce, then ride a wave
-      for (const l of letters) { const a = t - .12 - l.i * .09; if (a < 0) continue; const u = Math.min(1, a / .75), n = 7.5625, bo = u < 1 / 2.75 ? n * u * u : u < 2 / 2.75 ? n * (u - 1.5 / 2.75) ** 2 + .75 : u < 2.5 / 2.75 ? n * (u - 2.25 / 2.75) ** 2 + .9375 : n * (u - 2.625 / 2.75) ** 2 + .984, out = Math.max(0, .5 - left) / .5, y = l.y - (1 - bo) * (l.y + 90) + (u >= 1 ? Math.sin(t * 5 - l.i * .7) * 3 : 0) - out * out * (l.y + 100); g.drawImage(u < 1 || (Math.floor(t * 5) + l.i) % 3 ? l.glow : l.im, l.x, Math.round(y)); }
-      for (const b of bitsP) if (!back(b)) one(b);
-      if (bitsP.some((b) => b.dead)) bitsP = bitsP.filter((b) => !b.dead);
-      if (t < .35) { g.fillStyle = "rgba(255,226,140," + (.4 * (1 - t / .35)).toFixed(3) + ")"; g.fillRect(0, 0, w, h); }
-      c.style.opacity = Math.min(1, Math.max(0, left / .35));
-    };
-    const loop = (now) => { const dt = Math.min(.05, Math.max(0, (now - was) / 1000)); was = now; t += dt; if (t >= end) { run = 0; c.remove(); return; } draw(dt); run = requestAnimationFrame(loop); };
     return {
       go() {
         if (!c) { c = document.createElement("canvas"); c.className = "slot-party"; c.setAttribute("aria-hidden", "true"); g = c.getContext("2d"); }
-        document.body.append(c); t = 0; end = 6.6; bitsP = []; todo = []; build(); const m = small ? .55 : 1;
-        for (const [when, n] of [[0, 120], [.55, 80], [1.25, 80], [2.2, 80], [3.3, 100]]) { at(when, () => cannon(1, n * m | 0)); at(when + .08, () => cannon(-1, n * m | 0)); }
-        for (const [when, x, y] of [[.25, .2, .24], [.6, .8, .2], [1.1, .5, .16], [1.7, .12, .36], [2.1, .88, .34], [2.7, .34, .18], [3.1, .68, .2], [3.7, .18, .24], [3.9, .82, .24], [4.1, .5, .14]]) at(when, () => rocket(x, y));
-        for (let i = 0; i < 9; i++) at(.5 + i * .42, () => rain(46 * m | 0)); todo.sort((a, b) => a[0] - b[0]);
-        const box2 = cv.closest(".slot"); if (box2 && box2.animate) box2.animate([0, 7, -6, 5, -4, 2, 0].map((v, i) => ({ transform: "translate(" + v + "px," + (i % 2 ? -v / 2 : v / 2) + "px)" })), 420);
+        const small = innerWidth < 700, P = small ? 1.5 : 2; w = c.width = Math.round(innerWidth / P); h = c.height = Math.round(innerHeight / P); document.body.append(c); t = 0; end = 4.2; bitsP = [];
+        for (let i = 0; i < (small ? 70 : 130); i++) { const d = i % 2 ? 1 : -1, a = R(.7, 1.4), v = R(.8, 1.8) * h; bitsP.push({ x: d > 0 ? -4 : w + 4, y: h * .95, vx: Math.cos(a) * v * d * (small ? .5 : 1.5), vy: -Math.sin(a) * v, c: COL[Math.random() * COL.length | 0], s: R(4, 10), o: R(0, 6), z: Math.random() < .3 ? 4 : 3 }); }
         if (!run) { was = performance.now(); run = requestAnimationFrame(loop); }
       },
-      stop() { if (run) end = Math.min(end, t + .55); },
+      stop() { if (run) end = Math.min(end, t + .5); },
     };
   })();
   const paintStill = () => { if (!raf) paint(0); };
