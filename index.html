@@ -545,13 +545,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 @media (max-width:760px){.hammer{--h:1.5px}}
 @media (prefers-reduced-motion:reduce){.hammer{animation:none}}
 /* the climber hangs from the T; --p is one of his pixels, --fs the size of the title */
-#alpnst{--fs:clamp(56px,6vw,76px);--p:clamp(2px,.2vw,2.6px)}
+#alpnst{--fs:clamp(56px,6vw,76px);--p:.9px}
 #alpnst #al-h{font-size:var(--fs);line-height:1;letter-spacing:-.03em;white-space:nowrap}
 #alpnst .al-t{position:relative;display:inline-block}
-.al-climber{position:absolute;left:calc(.5em - 11*var(--p));top:calc(.21em - 22*var(--p));width:calc(110*var(--p));height:calc(134*var(--p));max-width:none;pointer-events:none;z-index:2;transform-origin:calc(11*var(--p)) calc(22*var(--p));transform:rotate(var(--sway,0deg))}
-@media (min-width:821px){#alpnst .al-text>p:not(.al-soon),#alpnst .al-text>.tags{max-width:calc(3.55*var(--fs))}}
+.al-climber{position:absolute;left:calc(.37em - 11*var(--p));top:calc(.74em - 22*var(--p));width:calc(110*var(--p));height:calc(134*var(--p));max-width:none;pointer-events:none;z-index:2;transform-origin:calc(11*var(--p)) calc(22*var(--p));transform:rotate(var(--sway,0deg))}
+@media (min-width:821px){#alpnst .al-text>p:not(.al-soon){max-width:calc(3.4*var(--fs))}}
 @media (max-width:820px){
-  #alpnst{--fs:clamp(34px,10.4vw,60px);--p:1.25px}
+  #alpnst{--fs:clamp(34px,10.4vw,60px);--p:.75px}
   #alpnst .al-head{padding-bottom:calc(112*var(--p))}
   .al-climber{left:calc(.33em - 99*var(--p));top:calc(.86em - 22*var(--p));transform-origin:calc(99*var(--p)) calc(22*var(--p));transform:rotate(var(--sway,0deg)) translateX(calc(-88*var(--p))) scaleX(-1)}
 }
@@ -746,7 +746,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
         <div class="al-text">
           <div class="al-head"><img class="al-icon" src="assets/alpnst/icon.jpg" alt="ALPNST app icon: a hand-drawn alpinist with goggles and a fur hat" width="512" height="512">
           <span class="status s-dev">In progress</span>
-          <h3 id="al-h" aria-label="ALPNST"><span aria-hidden="true">ALPNS<span class="al-t">T<canvas class="al-climber" data-src="assets/alpnst/climber.png?v=1"></canvas></span></span></h3></div>
+          <h3 id="al-h" aria-label="ALPNST"><span aria-hidden="true">ALPNS<span class="al-t">T<canvas class="al-climber" data-src="assets/alpnst/climber.png?v=2"></canvas></span></span></h3></div>
           <p>A phone app for hiking, via ferrata, alpinism and mountaineering. It has a hand-drawn map of the Alps and gives you achievements for your hikes and summits.</p>
           <ul class="tags"><li>iPhone and Android</li><li>Hiking</li><li>Via ferrata</li><li>Mountaineering</li></ul>
           <p class="al-soon">Coming soon to the App Store and Google Play</p>
@@ -1967,6 +1967,6 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
 </script>
 <script src="assets/club.js?v=3"></script>
-<script src="assets/climber.js?v=1"></script>
+<script src="assets/climber.js?v=2"></script>
 
 </body></html>

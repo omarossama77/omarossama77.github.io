@@ -4,8 +4,8 @@
   const cv = document.querySelector(".al-climber");
   if (!cv || !("IntersectionObserver" in window)) return;
   const ctx = cv.getContext("2d"), reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const FW = 86, FH = 124, L = 10, T = 10, W = 110, H = 134, K = 4; // room around him for smoke and cracks
-  const REST = 0, SHUT = 1, MID = 2, PUFF = 3, OPEN = 4, TIP = [[75, 60], [75, 60], [74, 63], [67, 68], [75, 60]];
+  const FW = 86, FH = 124, L = 10, T = 10, W = 110, H = 134, K = 2; // room around him for smoke and cracks
+  const REST = 0, SHUT = 1, MID = 2, PUFF = 3, OPEN = 4, TIP = [[74,64],[74,64],[71,65],[58,67],[74,64]];
   const small = matchMedia("(max-width:820px)"); // shorter smoke there, so it stays off the title
   const CYCLE = 9.5, img = new Image();
   cv.width = W * K; cv.height = H * K;
@@ -22,7 +22,7 @@
     const [ex, ey] = TIP[f];
     // ember: a slow glow, bright while he draws on it
     const hot = f === PUFF ? .75 + .25 * Math.sin(t * 9) : .3 + .15 * Math.sin(t * 2.3);
-    ctx.globalCompositeOperation = "lighter"; for (const [r, a] of [[6, .1], [4, .16], [2, .3]]) for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); px(ex - w, ey + y, w * 2 + 1, 1, "#ff7a1f", a * hot); } ctx.globalCompositeOperation = "source-over";
+    ctx.globalCompositeOperation = "lighter"; for (const [r, a] of [[4, .12], [3, .16], [1, .35]]) for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); px(ex - w, ey + y, w * 2 + 1, 1, "#ff7a1f", a * hot); } ctx.globalCompositeOperation = "source-over";
     // two strands curl up from the ash; each bit started where the tip was when it left
     const LEN = small.matches ? 38 : 56;
     for (let i = 0; i < LEN; i++) {
