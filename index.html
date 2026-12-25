@@ -267,11 +267,17 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .apps{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .gcard{--c:#0a84ff;position:relative;display:block;background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;cursor:pointer;outline:none;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .35s,border-color .35s}
 .gcard:hover,.gcard:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px) scale(1.025);border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 24px 60px -12px color-mix(in srgb,var(--c) 55%,transparent),0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
-.gmedia{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.gmedia{position:relative;aspect-ratio:63/50;background:#000;overflow:hidden}
 .gmedia img,.gmedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .gmedia video{opacity:0}
 .gcard.on .gmedia video{opacity:1}
-.gcard.on .gmedia img{transform:scale(1.06)}
+/* covers show whole; while the 16:9 clip plays, the cover becomes a dark blur around it */
+.gcard .gmedia video{object-fit:contain}
+.gcard .gmedia img{transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .35s}
+.gcard.on .gmedia img{transform:scale(1.15);filter:blur(16px) brightness(.4)}
+.gcard .gchip{left:auto;top:auto;right:12px;bottom:12px;width:32px;height:32px;padding:0;font-size:0;display:grid;place-items:center}
+.gcard .gchip::before{content:"";margin-left:3px;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:#fff}
+@media (hover:none){.gcard .gchip{display:none}}
 .gchip{position:absolute;left:12px;top:12px;padding:5px 11px;border-radius:99px;font:600 .72rem/1 var(--font);color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
 .gcard.on .gchip{opacity:0;transform:translateY(-6px)}
 .gbody{position:relative;padding:16px 18px 18px;display:grid;gap:4px}
@@ -1499,7 +1505,9 @@ function bindCard(a) {
   a.addEventListener("click", () => openStory(+a.dataset.i));
   a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStory(+a.dataset.i); } });
   if (window.matchMedia && matchMedia("(hover:none)").matches && "IntersectionObserver" in window) {
-    new IntersectionObserver((es) => es.forEach((e) => (e.intersectionRatio > .6 ? start() : stop())), { threshold: [0, .6, 1] }).observe(a);
+    // touch screens: show the cover with its title first, then the clip
+    let wait = 0;
+    new IntersectionObserver((es) => { const e = es[es.length - 1]; if (e.intersectionRatio > .6) wait = wait || setTimeout(start, 2000); else { clearTimeout(wait); wait = 0; stop(); } }, { threshold: [0, .6, 1] }).observe(a);
   }
 }
 
@@ -1961,6 +1969,6 @@ try { if (localStorage.getItem("lang") === "de") setLang("de"); } catch (e) {}
 document.getElementById("year").textContent = new Date().getFullYear();
 
 </script>
-<script src="assets/club.js?v=2"></script>
+<script src="assets/club.js?v=3"></script>
 
 </body></html>

@@ -134,7 +134,8 @@
   // ---------- scene state ----------
   let W = 180, left = 0, on = false, raf = 0, last = 0, rest = 1.2, run = { k: Math.random() < .5 ? "slap" : "in", n: 2 };
   let queue = [], act = null, door = 0, entering = null, fx = [], lastO = -1;
-  const doorX = () => W - 44, bx = () => doorX() - 50, front = () => bx() - 30;
+  const doorX = () => W - 64, END = 18, // clear of the card's rounded corner
+     bx = () => doorX() - 50, front = () => bx() - 30;
   const pick = () => { let o; do o = Math.floor(Math.random() * OUTFITS.length); while (o === lastO || queue.slice(-3).some((g) => g.o === o)); return (lastO = o); };
   const size = () => 4;
   const layout = () => {
@@ -154,7 +155,7 @@
     ctx.setTransform(K, 0, 0, K, left * K, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(-left, 0, W + left, H);
     const dx = doorX(), dy = FLOOR - 50, r = pen(ctx, 0, 0);
     // pavement and red carpet
-    r(-left, FLOOR, W + left, 4, "#2a2833"); r(-left, FLOOR, W + left, 1, "#4a475a"); r(front() - 6, FLOOR, dx + 42 - front(), 2, "#c4212b"); r(front() - 6, FLOOR, dx + 42 - front(), 1, "#ef4650");
+    r(-left, FLOOR, W + left - END, 4, "#2a2833"); r(-left, FLOOR, W + left - END, 1, "#4a475a"); r(front() - 6, FLOOR, dx + 42 - front(), 2, "#c4212b"); r(front() - 6, FLOOR, dx + 42 - front(), 1, "#ef4650");
     // layered doorway: club, then whoever just went in, then the door itself, then the frame
     ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, 36, 50); ctx.clip();
     if (door > 0) inside(dx, dy, t, door);
