@@ -61,7 +61,8 @@
   new IntersectionObserver((es) => {
     on = es[es.length - 1].isIntersecting;
     if (!on || raf) return;
-    if (!img.src) { img.onload = () => { if (reduce) draw(4); else if (on && !raf) raf = requestAnimationFrame(tick); }; img.src = cv.dataset.src; }
-    else if (!reduce) raf = requestAnimationFrame(tick);
-  }, { rootMargin: "120px" }).observe(cv);
+    if (!reduce && img.complete && img.naturalWidth) raf = requestAnimationFrame(tick);
+  }, { rootMargin: "400px" }).observe(cv);
+  img.onload = () => { draw(4); if (on && !raf && !reduce) raf = requestAnimationFrame(tick); };
+  img.src = cv.dataset.src;
 })();

@@ -297,7 +297,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 #story .sin{max-width:1100px;margin:0 auto;padding:72px 22px 64px;animation:sp .6s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes sp{from{opacity:0;transform:translateY(30px) scale(.97)}}
 .svid{position:relative;aspect-ratio:16/9;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 30px 90px -20px color-mix(in srgb,var(--c) 70%,transparent),0 0 0 1px rgba(255,255,255,.1)}
-.svid video{width:100%;height:100%;object-fit:cover;display:block}
+.svid video,.svid img{width:100%;height:100%;object-fit:cover;display:block}
 .stext{display:grid;gap:14px;margin-top:26px}
 .skind{color:var(--c);font-weight:600;font-size:.9rem}
 #story h2{font-size:clamp(1.9rem,4.5vw,3rem);letter-spacing:-.02em;line-height:1.05}
@@ -444,13 +444,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .tl li::before{content:"";position:absolute;left:-25px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#3a3a3c;border:2px solid #000}
 .tl li.now::before{background:var(--green)}
 /* slot machine */
-.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t m" "c m";grid-template-rows:1.85fr 1fr;column-gap:clamp(24px,5vw,72px)}
+#gamble{overflow-x:clip}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t m" "c m";grid-template-rows:2.7fr 1fr;column-gap:clamp(24px,4vw,56px)}
 .slot-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .slot-t{grid-area:t;position:relative;min-width:0;align-self:end}
 .slot-sign{display:block;width:min(560px,100%);height:auto;aspect-ratio:280/122}
-.slot-cv{grid-area:m;width:480px;height:412px;image-rendering:pixelated;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.slot-c{grid-area:c;width:min(560px,100%);margin-top:26px;text-align:center}
-#slot-go{position:relative;width:70%;padding:0;border:0;background:none;border-radius:22px;cursor:pointer;vertical-align:top;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.slot-t p{max-width:26em;margin:18px auto 0;color:var(--grey);text-align:center;text-wrap:balance}
+.slot-cv{grid-area:m;width:528px;height:auto;aspect-ratio:240/206;align-self:center;image-rendering:pixelated;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.slot-c{grid-area:c;width:min(560px,100%);margin-top:22px;text-align:center}
+#slot-go{position:relative;width:54%;padding:0;border:0;background:none;border-radius:22px;cursor:pointer;vertical-align:top;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #slot-go canvas{display:block;width:100%;height:auto;aspect-ratio:196/46;image-rendering:pixelated}
 .slot-party{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;image-rendering:pixelated}
 #slot-go:focus-visible{outline:3px solid #ffd45e;outline-offset:4px}
@@ -458,8 +460,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 @media (max-width:1000px){
   .slot{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "m" "c";grid-template-rows:none;justify-items:center;text-align:center}
   .slot-t{width:100%}.slot-sign{margin-inline:auto}
-  .slot-cv{width:min(480px,100%);height:auto;aspect-ratio:240/206}
-  .slot-c{margin-top:22px}#slot-go{width:min(392px,78%)}
+  .slot-cv{justify-self:start;width:min(528px,110%);margin-left:max(-4%,calc(50% - 260px))}
+  .slot-c{margin-top:22px}#slot-go{width:min(302px,60%)}
 }
 /* waving pixel flags: 16 frames of 46 x 48, one place per row */
 .flag{flex:none;width:46px;height:48px;background:url(assets/flags.png?v=1) 0 calc(var(--r)*-48px)/736px 240px no-repeat;animation:flag 1.7s steps(16) calc(var(--r)*-.37s) infinite}
@@ -625,7 +627,24 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .club canvas{position:absolute;bottom:0;height:114px}
 .club:has(+.apps>.gcard:first-child:hover),.club:has(+.apps>.gcard:first-child:focus-visible){transform:translateY(-12px)}
 .club-faller{position:absolute;left:0;top:0;width:51px;height:51px;image-rendering:pixelated;pointer-events:none;z-index:14;will-change:transform}
-.club-faller.down{top:auto;bottom:-18px;z-index:0;will-change:auto}
+/* knocked-out guests sit in a heap at the end of the page */
+.club-pile{position:relative;flex:0 0 100%;height:124px;margin-top:26px;pointer-events:none}
+.club-pile>div{position:absolute;left:50%;bottom:0;width:276px;height:100%;margin-left:-138px}
+.club-pile canvas{position:absolute;display:block;image-rendering:pixelated}
+.ko{position:absolute;width:68px;height:68px;margin-left:-34px;transform-origin:50% 80%;transform:rotate(var(--a));animation:ko-sway 2.6s ease-in-out var(--w) infinite alternate}
+.ko::before,.ko::after{content:"";position:absolute;left:50%;top:var(--s);width:4px;height:4px;margin-left:-2px;background:#ffd60a;box-shadow:0 -4px #ffd60a,0 4px #ffd60a,4px 0 #ffd60a,-4px 0 #ffd60a;z-index:2;animation:ko-star 1.5s linear infinite}
+.ko::after{animation-delay:-.75s}
+.ko.land{animation:ko-land .35s ease-out}
+@keyframes ko-sway{from{transform:rotate(calc(var(--a) - 2.5deg))}to{transform:rotate(calc(var(--a) + 2.5deg))}}
+@keyframes ko-star{0%{transform:translate(-20px,0) scale(.8)}25%{transform:translate(0,5px) scale(1)}50%{transform:translate(20px,0) scale(.8);opacity:1}51%{opacity:.25}75%{transform:translate(0,-5px) scale(.5);opacity:.25}99%{opacity:.25}100%{transform:translate(-20px,0) scale(.8);opacity:1}}
+@keyframes ko-land{0%{transform:translateY(-14px) rotate(var(--a)) scale(.95,1.1)}60%{transform:rotate(var(--a)) scale(1.15,.8)}100%{transform:rotate(var(--a))}}
+@media (prefers-reduced-motion:reduce){.ko,.ko::before,.ko::after{animation:none}.ko::before{transform:translate(-14px,0)}.ko::after{transform:translate(14px,0)}}
+/* moving pictures that stand in for a video the phone refused to start */
+.vid-off{display:none!important}
+.pscreen img.vid-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.prow img.al-vid{object-fit:cover}
+.gcard .gmedia img.vid-loop{object-fit:contain;opacity:0;filter:none!important;transform:none!important}
+.gcard.on .gmedia img.vid-loop{opacity:1}
 .clawd.jumper{pointer-events:none;cursor:default;z-index:14}
 .base-ledge .clawd.jumper{top:auto;bottom:100%;margin-bottom:-1px}
 .clawd.jumper .clawd-in{transform:rotate(var(--rot,0deg))}
@@ -907,6 +926,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
       <div class="slot-t">
         <h2 id="gamble-h" class="slot-h">Gamble my hiring</h2>
         <canvas class="slot-sign" width="560" height="244" aria-hidden="true"></canvas>
+        <p>Pull the lever. If you get three alike, you have to hire me. If you don't, you're free to go.</p>
       </div>
       <canvas class="slot-cv" width="240" height="206" aria-hidden="true"></canvas>
       <div class="slot-c">
@@ -1131,6 +1151,7 @@ const T = {
  "GAMBLE|MY HIRING": "ZOCK UM|MEINEN JOB",
  "Three of a kind. You have to hire me.": "Drei gleiche. Du musst mich einstellen.",
  "HIRED!": "EINGESTELLT!",
+ "Pull the lever. If you get three alike, you have to hire me. If you don't, you're free to go.": "Zieh am Hebel. Bei drei gleichen Symbolen musst du mich einstellen. Wenn nicht, bist du raus aus der Sache.",
  "PULL THE LEVER": "HEBEL ZIEHEN",
  "GOOD LUCK!": "VIEL GLUECK!",
  "HIRED!  HIRED!": "EINGESTELLT!",
@@ -1333,6 +1354,41 @@ let lang = "en";
 const tr = (s) => (lang === "de" && T[s]) || s;
 
 const list = document.getElementById("apps");
+
+// ---- videos that start by themselves. Some phones refuse that (iPhone in Low Power Mode): then a short moving picture takes over ----
+const autoVid = (() => {
+  const all = new Set(); let denied = false;
+  const swap = (s) => {
+    if (!s.loop || s.img) return;
+    const m = s.img = new Image(); m.className = (s.v.className + " vid-loop").trim(); m.alt = s.v.getAttribute("aria-label") || "";
+    m.onload = () => { if (!s.v.paused) return; s.done = true; s.v.after(m); s.v.classList.add("vid-off"); if (s.on && s.want) s.on(); };
+    m.onerror = () => { s.img = null; }; m.src = s.loop;
+  };
+  const src = (s) => { if (!s.v.getAttribute("src") && s.v.dataset.src) s.v.src = s.v.dataset.src; };
+  const ask = (s, touched) => {
+    if (!s.want || s.done || !s.v.paused) return;
+    if (denied && !touched && s.loop) return swap(s);
+    src(s); s.v.muted = true; const p = s.v.play();
+    if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") { denied = true; if (s.want) swap(s); } });
+  };
+  const again = (touched) => all.forEach((s) => { if (!s.v.isConnected) all.delete(s); else ask(s, touched); });
+  ["touchend", "click"].forEach((ev) => window.addEventListener(ev, () => again(true), { passive: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) again(); });
+  setInterval(() => { if (!document.hidden) again(); }, 700); // whatever stopped it, it gets another chance
+  return {
+    no(e) { if (e && e.name === "NotAllowedError") denied = true; },
+    add(v, loop, on) {
+      const s = { v, loop, on, want: false, done: false, img: null }; all.add(s);
+      v.addEventListener("playing", () => { if (s.on && s.want) s.on(); }); v.addEventListener("canplay", () => ask(s));
+      return {
+        go() { s.want = true; if (s.done) { if (s.on) s.on(); } else ask(s, navigator.userActivation && navigator.userActivation.isActive); },
+        rest() { s.want = false; if (!v.paused) v.pause(); },
+        ready() { if (denied && loop) return swap(s); src(s); if (v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) { try { v.load(); } catch (x) {} } } },
+      };
+    },
+  };
+})();
+const loopOf = (clip) => (clip ? clip.replace("/clips/", "/loops/").replace(".mp4", ".webp") : "");
 
 function renderGames() {
   const f0 = (document.querySelector('.seg [aria-pressed="true"]') || {dataset:{filter:"all"}}).dataset.filter;
@@ -1539,11 +1595,11 @@ sheet.addEventListener("close", () => { document.documentElement.style.overflow 
 
 // ---- game cards: hover to play, tilt, and the full-screen story ----
 function bindCard(a) {
-  const v = a.querySelector("video");
-  const start = () => { if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); a.classList.add("on"); };
-  const stop = () => { a.classList.remove("on"); v.pause(); a.style.setProperty("--rx", "0deg"); a.style.setProperty("--ry", "0deg"); };
-  a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") start(); });
-  a.addEventListener("pointerleave", stop);
+  const v = a.querySelector("video"), clip = autoVid.add(v, loopOf(v.dataset.src), () => a.classList.add("on"));
+  const start = (e) => { if (e) a.classList.add("on"); clip.go(); };
+  const stop = () => { a.classList.remove("on"); clip.rest(); a.style.setProperty("--rx", "0deg"); a.style.setProperty("--ry", "0deg"); };
+  a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") start(e); });
+  a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") stop(); });
   a.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     const r = a.getBoundingClientRect();
@@ -1551,15 +1607,28 @@ function bindCard(a) {
     a.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - .5)) * 8 + "deg");
   });
   a.addEventListener("focus", start);
-  a.addEventListener("blur", stop);
+  a.addEventListener("blur", () => { if (!matchMedia("(hover:none)").matches) stop(); });
   a.addEventListener("click", () => openStory(+a.dataset.i));
   a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStory(+a.dataset.i); } });
-  if (window.matchMedia && matchMedia("(hover:none)").matches && "IntersectionObserver" in window) {
-    // touch screens: show the cover with its title first, then the clip
-    let wait = 0;
-    new IntersectionObserver((es) => { const e = es[es.length - 1]; if (e.intersectionRatio > .6) wait = wait || setTimeout(start, 2000); else { clearTimeout(wait); wait = 0; stop(); } }, { threshold: [0, .6, 1] }).observe(a);
-  }
+  a.play = start; a.rest = stop; a.ready = clip.ready;
 }
+// touch screens: the game in the middle of the screen plays, its neighbours are already loading
+(function () {
+  if (!(window.matchMedia && matchMedia("(hover:none)").matches)) return;
+  let cur = null, queued = false;
+  const pick = () => {
+    queued = false; const h = window.innerHeight, w = window.innerWidth, cards = [...list.querySelectorAll(".gcard")].filter((c) => !c.hidden); let best = null, near = 1e9, box = list.getBoundingClientRect();
+    if (box.top > h * 2.5 || box.bottom < -h) { if (cur) { cur.rest(); cur = null; } return; }
+    for (const c of cards) { const r = c.getBoundingClientRect(); if (r.top > h * .72 || r.bottom < h * .34) continue; const d = Math.abs(r.top + r.height * .42 - h * .54) + Math.abs(r.left + r.width / 2 - w / 2) * .1; if (d < near) { near = d; best = c; } }
+    const i = best ? cards.indexOf(best) : box.top > 0 ? -1 : cards.length;
+    if (best !== cur) { if (cur) cur.rest(); cur = best; if (cur) cur.play(); }
+    [i + 1, i + 2, i - 1].forEach((n) => { if (cards[n]) cards[n].ready(); });
+  };
+  const soon = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
+  window.addEventListener("scroll", soon, { passive: true }); window.addEventListener("resize", soon);
+  document.addEventListener("click", (e) => { if (e.target.closest(".lang,.seg")) setTimeout(soon); });
+  soon();
+})();
 
 const csBold = (x) => tr(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 function renderCase(title, c) {
@@ -1598,6 +1667,7 @@ function openStory(i) {
       <div class="sact"><a class="btn btn-blue" href="${g.url}" target="_blank" rel="noopener">${tr("Play on itch.io")}</a></div>
     </div>${renderCase(g.title, gi.c || "#0a84ff")}`;
   if (!story.open) { document.documentElement.style.overflow = "hidden"; story.showModal(); }
+  if (gi.clip) autoVid.add(storyBody.querySelector(".svid video"), loopOf(gi.clip)).go();
   story.scrollTop = 0;
 }
 document.getElementById("story-x").addEventListener("click", () => story.close());
@@ -1642,13 +1712,13 @@ document.addEventListener("keydown", (e) => {
   const v = document.getElementById("ls-vid");
   if (!v) return;
   let interacted = false, visible = false;
-  const tryPlay = () => { if (!interacted || !visible) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  const clip = autoVid.add(v, "assets/loops/livesite.webp"), tryPlay = () => { if (interacted && visible) clip.go(); };
   ["scroll", "wheel", "touchmove", "keydown"].forEach((ev) => window.addEventListener(ev, () => { if (!interacted) { interacted = true; tryPlay(); } }, { passive: true }));
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((es) => es.forEach((e) => {
       const now = e.intersectionRatio > 0.6;
       if (now && !visible) { visible = true; try { v.currentTime = 0; } catch (x) {} tryPlay(); }
-      else if (!now && visible) { visible = false; v.pause(); }
+      else if (!now && visible) { visible = false; clip.rest(); }
     }), { threshold: [0, 0.6, 1] }).observe(v);
   }
 })();
@@ -1662,25 +1732,16 @@ document.addEventListener("keydown", (e) => {
   });
 })();
 
-// background videos: start the opening one right away, and fetch the recordings further down just before they scroll into view
+// background video: start the opening one right away
 (function () {
   const hero = document.querySelector(".hero-vid");
-  const go = (v) => { if (!v || !v.paused) return; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  const go = (v) => { if (!v || !v.paused) return; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(autoVid.no); };
   if (hero) {
     go(hero);
     ["loadeddata", "canplay"].forEach((ev) => hero.addEventListener(ev, () => { if (window.scrollY < window.innerHeight) go(hero); }));
     // if the phone held autoplay back (low power mode), the first touch starts it
     ["touchend", "click"].forEach((ev) => window.addEventListener(ev, () => { if (window.scrollY < window.innerHeight) go(hero); }, { passive: true }));
   }
-  const later = [...document.querySelectorAll("#alpnst .al-vid,#northstar .pv")];
-  if (!("IntersectionObserver" in window)) { later.forEach((v) => { v.preload = "auto"; }); return; }
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    e.target.preload = "auto";
-    if (e.target.readyState === 0) { try { e.target.load(); } catch (x) {} }
-  }), { rootMargin: "150% 0px" });
-  later.forEach((v) => io.observe(v));
 })();
 
 // Claude mascot: he walks along whatever he stands on. Drag him anywhere on the page and let go:
@@ -1942,37 +2003,24 @@ function clawdMascot(c, home, gear) {
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) loop(); }, { rootMargin: "200px 0px 700px 0px" }).observe(ledge);
 })();
 
-// ALPNST: plays like a GIF, but rests while it is off screen so scrolling stays smooth
+// the two app recordings: loaded long before you reach them, already playing when you arrive, resting while off screen
+function appVideo(box, clips, on, off) {
+  if (!("IntersectionObserver" in window)) { clips.forEach((c) => c.ready()); on(); return; }
+  new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); clips.forEach((c) => c.ready()); } }, { rootMargin: "300% 0px" }).observe(box);
+  new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) on(); else off(); }, { rootMargin: "20% 0px" }).observe(box);
+}
 (function () {
-  const v = document.querySelector("#alpnst .al-vid");
-  if (!v || !("IntersectionObserver" in window)) return;
-  new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
-  }), { threshold: 0.15 }).observe(v);
+  const v = document.querySelector("#alpnst .al-vid"); if (!v) return;
+  const clip = autoVid.add(v, "assets/loops/alpnst.webp"); appVideo(document.getElementById("alpnst"), [clip], clip.go, clip.rest);
 })();
-
-// iPhone: plays recording 1, then 2, then loops, only while the phone is on screen
+// North Star plays recording 1, then 2, then starts over
 (function () {
-  const ph = document.querySelector(".phone");
-  if (!ph) return;
-  const screen = ph.querySelector(".pscreen");
-  const vs = [...ph.querySelectorAll(".pv")];
-  if (vs.length < 2) return;
-  let cur = 0, visible = false;
-  const show = (i) => { cur = i; vs.forEach((v, k) => { v.style.opacity = k === i ? "1" : "0"; v.style.zIndex = k === i ? "2" : "1"; if (k !== i) { v.pause(); } }); };
-  const play = () => { const v = vs[cur]; if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); screen.classList.add("live"); };
-  vs.forEach((v, k) => v.addEventListener("ended", () => { const n = (k + 1) % vs.length; vs[n].currentTime = 0; show(n); if (visible) play(); }));
-  // if the browser held the recording back, a tap on the phone or the next touch starts it
-  const nudge = () => { if (visible && vs[cur].paused) play(); };
-  ph.addEventListener("click", nudge);
-  ["touchend", "scroll"].forEach((ev) => window.addEventListener(ev, nudge, { passive: true }));
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((es) => es.forEach((e) => {
-      const now = e.intersectionRatio > 0.35;
-      if (now && !visible) { show(0); try { vs[0].currentTime = 0; } catch (x) {} visible = true; play(); }
-      else if (!now && visible) { visible = false; vs.forEach((v) => v.pause()); }
-    }), { threshold: [0, 0.35, 0.6, 1] }).observe(ph);
-  }
+  const ph = document.querySelector(".phone"), vs = ph ? [...ph.querySelectorAll(".pv")] : []; if (vs.length < 2) return;
+  const screen = ph.querySelector(".pscreen"), clips = vs.map((v, i) => autoVid.add(v, i ? "" : "assets/loops/north-star.webp")); let cur = 0, visible = false;
+  const show = (i) => { cur = i; vs.forEach((v, k) => { v.style.opacity = k === i ? "1" : "0"; v.style.zIndex = k === i ? "2" : "1"; if (k !== i) clips[k].rest(); }); };
+  const play = () => { screen.classList.add("live"); clips[cur].go(); };
+  vs.forEach((v, k) => v.addEventListener("ended", () => { const n = (k + 1) % vs.length; try { vs[n].currentTime = 0; } catch (x) {} show(n); if (visible) play(); }));
+  appVideo(ph, clips, () => { if (!visible) { visible = true; play(); } }, () => { visible = false; clips.forEach((c) => c.rest()); });
 })();
 
 // north star: hover slideshow (swap for real recordings later)
@@ -2019,8 +2067,8 @@ try { if (localStorage.getItem("lang") === "de") setLang("de"); } catch (e) {}
 document.getElementById("year").textContent = new Date().getFullYear();
 
 </script>
-<script src="assets/club.js?v=5"></script>
-<script src="assets/climber.js?v=3"></script>
+<script src="assets/club.js?v=6"></script>
+<script src="assets/climber.js?v=4"></script>
 <script src="assets/slot.js?v=7"></script>
 
 </body></html>

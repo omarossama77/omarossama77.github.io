@@ -9,7 +9,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const pen = (c, X, Y) => (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X) + x, Math.round(Y) + y, w, h); };
 
-  const FONT = { A: "010101111101101", B: "110101110101110", C: "011100100100011", E: "111100110100111", I: "111010010010111", K: "101101110101101", L: "100100100100111", N: "10011101101110011001", O: "010101101101010", P: "110101110100100", S: "011100010001110", U: "101101101101111", "!": "111", ".": "00001", " ": "0000000000" };
+  const FONT = { A: "010101111101101", B: "110101110101110", C: "011100100100011", E: "111100110100111", H: "101101111101101", I: "111010010010111", K: "101101110101101", L: "100100100100111", N: "10011101101110011001", O: "010101101101010", P: "110101110100100", S: "011100010001110", T: "111010010010010", U: "101101101101111", "!": "111", ".": "00001", " ": "0000000000" };
   FONT["!"] = "11101";
   const textW = (s) => [...s].reduce((n, ch) => n + FONT[ch].length / 5 + 1, -1);
   const text = (c, s, x, y, col) => { c.fillStyle = col; for (const ch of s) { const g = FONT[ch], n = g.length / 5; for (let i = 0; i < g.length; i++) if (g[i] === "1") c.fillRect(x + i % n, y + (i / n | 0), 1, 1); x += n + 1; } };
@@ -54,7 +54,7 @@
     const r = pen(c, X, Y), O = "#c57b5d", D = "#ad6c53";
     [4, 8, 14, 18].forEach((x, i) => r(x, 12, 2, frame < 0 || (i + frame) % 2 ? 4 : 2, i ? O : D));
     r(4, 0, 16, 12, O); r(0, 4, 24, 4, O); r(4, 0, 2, 12, D); r(0, 4, 2, 4, D);
-    if (dazed) { OUTFITS[o](r); [7, 15].forEach((x) => { r(x, 1, 1, 1, "#000"); r(x + 2, 1, 1, 1, "#000"); r(x + 1, 2, 1, 1, "#000"); r(x, 3, 1, 1, "#000"); r(x + 2, 3, 1, 1, "#000"); }); }
+    if (dazed) { OUTFITS[o](r); r(5, 0, 14, 5, O); r(10, 4, 5, 1, "#6b2f22"); r(13, 5, 2, 2, "#ff7a8a"); [7, 15].forEach((x) => { r(x, 1, 1, 1, "#000"); r(x + 2, 1, 1, 1, "#000"); r(x + 1, 2, 1, 1, "#000"); r(x, 3, 1, 1, "#000"); r(x + 2, 3, 1, 1, "#000"); }); }
     else { r(7, 2, 2, 2, "#000"); r(17, 2, 2, 2, "#000"); OUTFITS[o](r); }
   };
 
@@ -179,23 +179,31 @@
 
   // a slapped guest leaves the scene and drops all the way down to the bottom of the page
   const foot = document.querySelector("footer") || document.querySelector("main");
-  const pile = [];
+  // the heap: up to eight sit there, faces to the front, with a sign that says why
+  const SEATS = [[-69, 0, -9], [-23, 0, 5], [23, 0, -4], [69, 0, 10], [-46, 30, 7], [0, 30, -6], [46, 30, 9], [2, 60, -5]], ORDER = [1, 2, 5, 0, 3, 4, 6, 7], TALL = [8, 6, 6, 5, 8, 8, 10, 7, 6, 5];
+  const heap = document.createElement("div"), seats = document.createElement("div"), pile = []; heap.className = "club-pile"; heap.setAttribute("aria-hidden", "true"); heap.appendChild(seats); foot.appendChild(heap);
+  { const c = document.createElement("canvas"); c.width = 40; c.height = 40; c.style.cssText = "left:190px;bottom:0;width:80px;height:80px"; const r = pen(c.getContext("2d"), 0, 0);
+    r(18, 20, 4, 20, "#57506a"); r(18, 20, 1, 20, "#7d7596"); r(0, 1, 40, 20, "#7a1029"); r(1, 0, 38, 22, "#7a1029"); r(1, 1, 38, 20, "#d8273f"); r(1, 1, 38, 1, "#ff7a80"); text(c.getContext("2d"), "NOT ON", 20 - (textW("NOT ON") >> 1), 4, "#fff"); text(c.getContext("2d"), "THE LIST", 20 - (textW("THE LIST") >> 1), 12, "#fff"); seats.appendChild(c); }
+  const seatFor = () => { const used = pile.map((p) => p.seat).concat(falling); const free = ORDER.find((i) => !used.includes(i)); return free == null ? pile[0].seat : free; }, falling = [];
+  const sit = (o, seat, land) => {
+    const old = pile.findIndex((p) => p.seat === seat); if (old >= 0) pile.splice(old, 1)[0].el.remove();
+    const el = document.createElement("i"), c = document.createElement("canvas"), g = c.getContext("2d"), [x, up, a] = SEATS[seat]; c.width = c.height = 34; guest(g, 5, 13, o, -1, true); g.clearRect(0, 27, 34, 7); c.style.cssText = "left:0;top:0;width:68px;height:68px";
+    el.className = "ko" + (land ? " land" : ""); el.style.cssText = "left:" + (94 + x) + "px;bottom:" + (up - 14) + "px;z-index:" + (3 - up / 30) + ";--a:" + a + "deg;--s:" + (22 - TALL[o] * 2) + "px;--w:" + -seat * .7 + "s"; el.appendChild(c); seats.appendChild(el); pile.push({ el, seat }); if (land) setTimeout(() => el.classList.remove("land"), 360);
+  };
+  [4, 7, 8, 0, 6].forEach((o, i) => sit(o, ORDER[i])); // a few who came too early
   const launch = (g) => {
     if (reduce) return;
     const e = document.createElement("canvas"); e.width = 34; e.height = 34; e.className = "club-faller"; guest(e.getContext("2d"), 5, 13, g.o, -1, true);
     document.body.appendChild(e);
     const b = cv.getBoundingClientRect(), S = 34 * PX;
     let x = b.left + scrollX + (g.x + left - 5) * PX, y = b.top + scrollY + (FLOOR - 29) * PX, vx = -150, vy = -430, a = 0, l = performance.now();
-    const va = -(420 + Math.random() * 260);
+    const va = -(420 + Math.random() * 260), seat = seatFor(); falling.push(seat);
     const step = (t) => {
       const dt = Math.min(.034, (t - l) / 1000); l = t;
       vy = Math.min(1150, vy + 1300 * dt); vx *= 1 - 1.3 * dt; x = Math.max(4, x + vx * dt); y += vy * dt; a += va * dt;
-      const end = foot.getBoundingClientRect().bottom + scrollY - S;
+      const home = seats.getBoundingClientRect(), to = SEATS[seat], end = home.bottom + scrollY - to[1] - 45; x += (home.left + scrollX + 94 + to[0] - S / 2 - x) * Math.min(1, dt * 1.1);
       if (y < end) { e.style.transform = `translate(${x}px,${y}px) rotate(${a}deg)`; return requestAnimationFrame(step); }
-      // at the bottom they pile up, dazed; the oldest makes room
-      const w = document.documentElement.clientWidth;
-      e.classList.add("down"); e.style.transform = `rotate(${Math.random() < .5 ? 90 : -90}deg)`; e.style.left = clamp((x + Math.random() * w * .5) / w * 100, 1, 78) + "%";
-      foot.style.position = "relative"; foot.appendChild(e); pile.push(e); if (pile.length > 8) pile.shift().remove();
+      e.remove(); falling.splice(falling.indexOf(seat), 1); sit(g.o, seat, true);
     };
     requestAnimationFrame(step);
   };
