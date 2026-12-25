@@ -590,9 +590,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .clawd.jumper .cl-pack,.clawd.pull .cl-pull{display:block}
 .clawd .cl-pack-b{fill:#3a3a3c}.clawd .cl-pack-t{fill:#8e8e93}
 /* base jumper: the ledge above the games and the one mascot at a time that drops off it */
-#games>.wrap{position:relative}
-.base-ledge{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:-18px;width:clamp(116px,13vw,150px);height:22px;pointer-events:none;z-index:2}
-.base-ledge::before{content:"";position:absolute;inset:0;background:linear-gradient(#aeaeb2 0 3px,#636366 3px 9px,#3a3a3c 9px 16px,#2c2c2e 16px);clip-path:polygon(0 0,100% 0,100% 100%,80% 100%,80% 84%,56% 84%,56% 62%,30% 62%,30% 38%,10% 38%,10% 16%,0 16%)}
+#games{position:relative;overflow-x:clip;padding-top:clamp(156px,14vw,176px)}
+/* the cliff starts over the right-hand games and runs off the side of the screen; its top edge is this box's top */
+.base-ledge{position:absolute;right:0;top:92px;width:calc(max(0px,(100% - 1152px)/2) + clamp(190px,17vw,216px));height:69px;pointer-events:none;z-index:2}
+.base-ledge::before{content:"";position:absolute;left:0;right:0;top:-81px;height:150px;background:url(assets/ledge.png) 0 0/1260px 150px no-repeat,linear-gradient(#0000 81px,#f2f6fb 81px 84px,#b9cde4 84px 87px,#56565f 87px 135px,#0000 135px) 1259px 0 no-repeat;image-rendering:pixelated}
+.base-ledge::after{content:"";position:absolute;left:123px;top:-87px;width:6px;height:6px;background:#ff453a;box-shadow:0 0 12px 3px rgba(255,69,58,.75);animation:ledge-blink 1.6s steps(1) infinite}
+@keyframes ledge-blink{0%{opacity:1}50%{opacity:.18}}
 .clawd.jumper{pointer-events:none;cursor:default;z-index:14}
 .base-ledge .clawd.jumper{top:auto;bottom:100%;margin-bottom:-1px}
 .clawd.jumper .clawd-in{transform:rotate(var(--rot,0deg))}
@@ -703,8 +706,8 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
   </section>
 
   <section id="games" class="sec" aria-labelledby="games-h">
+    <div class="base-ledge" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="base-ledge" aria-hidden="true"></div>
       <div class="sec-head">
         <div>
           <h2 id="games-h">Games</h2>
@@ -1758,7 +1761,7 @@ function clawdMascot(c, home, gear) {
   if (surfHome) clawdMascot(surfer, surfHome, "surf");
 })();
 
-// Base jumper: one mascot at a time walks out on the ledge above the games, steps off, free-falls with the air rushing past,
+// Base jumper: one mascot at a time walks in from the side of the screen along the cliff above the games, steps off, free-falls with the air rushing past,
 // reaches back for the cord, and parachutes onto a game card. The next one only appears after he has landed.
 (function () {
   const ledge = document.querySelector(".base-ledge"), tpl = document.querySelector(".clawd");
@@ -1808,10 +1811,10 @@ function clawdMascot(c, home, gear) {
 
   const jump = async () => {
     // walk out along the ledge to the edge
-    const w = make(ledge), from = ledge.offsetWidth - w.offsetWidth - 2;
+    const w = make(ledge), from = ledge.offsetWidth + 6;
     w.classList.remove("idle");
     w.style.left = EDGE + "px";
-    await w.animate([{ transform: `translateX(${from - EDGE}px)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: "translateX(0)", opacity: 1 }], { duration: 1500, easing: "linear" }).finished.catch(() => {});
+    await w.animate([{ transform: `translateX(${from - EDGE}px)` }, { transform: "translateX(0)" }], { duration: Math.min(4200, from * 9), easing: "linear" }).finished.catch(() => {});
     w.classList.add("idle");
     await wait(700);
     // hand over to a free-moving copy
