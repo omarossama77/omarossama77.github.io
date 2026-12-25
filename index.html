@@ -463,6 +463,32 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
   .slot-cv{justify-self:start;width:min(528px,110%);margin-left:max(-4%,calc(50% - 260px))}
   .slot-c{margin-top:22px}#slot-go{width:min(302px,60%)}
 }
+/* slim, neutral boxes: the internship line at the top and the contact line at the end */
+.hire-in{width:fit-content;max-width:100%;flex-wrap:nowrap;gap:12px;padding:7px 7px 7px 18px;border-radius:99px;background:var(--card)!important}
+.hire-in .htext{display:flex;align-items:baseline;gap:10px;min-width:0;flex:0 1 auto}
+.hire-in .hmain{font-size:.92rem;font-weight:600;line-height:1.35;margin:0}
+.hire-in .hsub{font-size:.85rem;line-height:1.35;margin:0;white-space:nowrap}
+.hire-in .hact{margin:0 0 0 8px;flex:none}
+.hire-in .btn{display:inline-flex;align-items:center;white-space:nowrap;min-height:40px;padding:0 16px;font-size:.86rem}
+.contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 20px;width:fit-content;max-width:100%;margin-inline:auto;padding:12px 14px 12px 26px;border-radius:99px}
+.contact h2{font-size:1.25rem;line-height:1.2;margin:0}
+.contact .icons{gap:8px;margin:0}
+.contact .icon-btn{width:44px;height:44px;border-radius:50%}
+.contact .icon-btn svg{width:20px;height:20px}
+.contact .note{flex:0 1 auto;min-height:0;margin:0 12px 0 0;font-size:.88rem}
+.contact .note:empty{display:none}
+#contact{padding-block:clamp(28px,4vw,48px) 0}
+@media (max-width:600px){
+  .hire-in{gap:10px;border-radius:24px;padding:9px 9px 9px 14px}
+  .hire-in .hdot{width:9px;height:9px}
+  .hire-in .hact{margin-left:0}
+  .hire-in .btn{padding:0 13px;font-size:.82rem}
+  .hire-in .htext{display:block}
+  .hire-in .hmain{font-size:.84rem;letter-spacing:-.01em;text-wrap:balance}
+  .hire-in .hsub{font-size:.8rem}
+  .contact:has(.note:not(:empty)){border-radius:28px}
+  .contact .note{margin:8px 0 2px}
+}
 /* waving pixel flags: 16 frames of 46 x 48, one place per row */
 .flag{flex:none;width:46px;height:48px;background:url(assets/flags.png?v=1) 0 calc(var(--r)*-48px)/736px 240px no-repeat;animation:flag 1.7s steps(16) calc(var(--r)*-.37s) infinite}
 @keyframes flag{to{background-position-x:-736px}}
