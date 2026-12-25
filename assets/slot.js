@@ -199,15 +199,17 @@
   const sc = document.querySelector(".slot-sign"), SW = 280, SH = 122;
   let signText = "", signTick = -1, signBase = null, bulbs = [], frameBulbs = [];
   if (sc) { sc.width = SW * 2; sc.height = SH * 2; }
+  const wide = (l) => [...l].reduce((a, ch) => a + (ch === " " ? 4 : 6), -1);
   const buildSign = (words) => {
     const [c2, g] = layer(SW, SH), cells = []; signBase = c2; signText = words; bulbs = []; frameBulbs = [];
     // panel with a gold frame and round corners
     const slab = (m, r, paint) => { for (let y = m; y < SH - m; y++) { const d = Math.min(y - m, SH - m - 1 - y), cut = d < r ? Math.round(r - Math.sqrt(r * r - (r - d) ** 2)) : 0; box(g, m + cut, y, SW - 2 * (m + cut), 1, paint((y - m) / (SH - 2 * m))); } };
-    slab(0, 14, (v) => (v < .02 ? "#fff2b8" : v < .5 ? "#e6ac34" : v < .95 ? "#b97a16" : "#7d4e0b")); slab(1, 13, (v) => (v < .5 ? "#a3182f" : "#7a1029")); slab(10, 8, (v) => (v > .97 ? "#7d4e0b" : "#ffd45e")); slab(11, 7, (v) => (v < .06 ? "#12040a" : v < .5 ? "#2c0a18" : "#220712"));
+    slab(0, 14, (v) => (v < .02 ? "#fff2b8" : v < .5 ? "#e6ac34" : v < .95 ? "#b97a16" : "#7d4e0b")); slab(1, 13, (v) => (v < .5 ? "#a3182f" : "#7a1029")); slab(10, 8, (v) => (v > .97 ? "#7d4e0b" : "#ffd45e")); slab(11, 7, (v) => (v < .06 ? "#12040a" : "#2c0a18"));
+    for (let y = 40; y < SH - 13; y++) for (let x = 13; x < SW - 13; x++) if ((y - 40) / 60 * 16 > [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][(y & 3) * 4 + (x & 3)]) box(g, x, y, 1, 1, "#220712");
     for (let i = 0; i < 90; i++) box(g, 14 + (i * 67) % (SW - 28), 14 + (i * 41) % (SH - 28), 1, 1, "#3d1022");
     // letters: each line is scaled to fill the sign
-    const lines = words.split("|"), ks = lines.map((l) => Math.min(6, Math.floor((SW - 34) / (l.length * 6 - 1)))), full = ks.reduce((a, k) => a + k * 7, 0) + 9 * (lines.length - 1); let y0 = Math.round((SH - full) / 2), n = 0;
-    lines.forEach((l, li) => { const k = ks[li]; let x0 = Math.round((SW - (l.length * 6 - 1) * k) / 2); for (const ch of l) { const f = FONT[ch] || FONT[" "]; for (let i = 0; i < 5; i++) { const b = parseInt(f.substr(i * 2, 2), 16); for (let j = 0; j < 7; j++) if (b >> j & 1) cells.push([x0 + i * k, y0 + j * k, k, n, i, j]); } if (ch !== " ") n++; x0 += 6 * k; } y0 += k * 7 + 9; });
+    const lines = words.split("|"), cols = lines.map((l) => wide(l)), ks = cols.map((c) => Math.min(6, Math.floor((SW - 34) / c))), full = ks.reduce((a, k) => a + k * 7, 0) + 9 * (lines.length - 1); let y0 = Math.round((SH - full) / 2), n = 0;
+    lines.forEach((l, li) => { const k = ks[li]; let x0 = Math.round((SW - cols[li] * k) / 2); for (const ch of l) { const f = FONT[ch] || FONT[" "]; for (let i = 0; i < 5; i++) { const b = parseInt(f.substr(i * 2, 2), 16); for (let j = 0; j < 7; j++) if (b >> j & 1) cells.push([x0 + i * k, y0 + j * k, k, n, i, j]); } if (ch !== " ") n++; x0 += (ch === " " ? 4 : 6) * k; } y0 += k * 7 + 9; });
     for (let o = 4; o > 0; o--) cells.forEach(([x, y, k]) => box(g, x + o - 1, y + o - 1, k + 2, k + 2, o > 2 ? "#0c0206" : "#7d4e0b"));
     cells.forEach(([x, y, k]) => box(g, x - 1, y - 1, k + 2, k + 2, "#ffd45e"));
     cells.forEach(([x, y, k, , , j]) => box(g, x, y, k, k, ["#ff6b66", "#f4505a", "#e63c4c", "#d42c42", "#bf2039", "#a81932", "#92132b"][j]));
@@ -230,9 +232,33 @@
     frameBulbs.forEach(([x, y], i) => { const on = reduce || (party ? (i + (tick >> 2)) % 2 : (i - (tick >> 1) % 3 + 300) % 3 !== 0); if (on) { g.fillStyle = "rgba(255,190,90,.4)"; g.fillRect(x - 3, y - 1, 6, 3); g.fillRect(x - 1, y - 3, 3, 6); } box(g, x - 2, y - 1, 4, 2, on ? "#ffd45e" : "#5a2410"); box(g, x - 1, y - 2, 2, 4, on ? "#ffd45e" : "#5a2410"); box(g, x - 1, y - 1, 2, 2, on ? "#ffffff" : "#8a4a20"); });
   };
 
+  // ---- the button: a big red arcade key in a gold frame, pressed down as long as the reels run ----
+  const bc = btn.querySelector("canvas"), BW = 196, BH = 46, CAP = 6; let held = false, over = false, btnState = "", dip = 0;
+  if (bc) { bc.width = BW * 2; bc.height = BH * 2; }
+  const slabOn = (g, x, y, w, h, r, paint) => { for (let j = 0; j < h; j++) { const d = Math.min(j, h - 1 - j), cut = d < r ? Math.round(r - Math.sqrt(r * r - (r - d - .5) ** 2)) : 0; box(g, x + cut, y + j, w - 2 * cut, 1, paint(j / (h - 1), j)); } };
+  const paintBtn = () => {
+    if (!bc) return; const down = busy ? CAP - 1 : held ? CAP - 2 : 0; dip = reduce ? down : dip + Math.sign(down - dip) * Math.min(2, Math.abs(down - dip)); // two pixels a frame
+    const label = say("PULL THE LEVER"), tick = Math.floor(T * 12), sweep = busy || held || reduce ? -1 : (tick % 60) * 8 - 40, state = [label, dip, over, busy, sweep > BW + 20 ? -1 : sweep, tick >> 2 & 1].join(); if (state === btnState) return; btnState = state;
+    const g = bc.getContext("2d"), lit = over && !busy, y = 5 + dip; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, BW, BH);
+    slabOn(g, 0, 2, BW, BH - 2, 11, (v) => (v < .04 ? "#fff2b8" : v < .45 ? "#ffd45e" : v < .8 ? "#e6ac34" : v < .95 ? "#b97a16" : "#7d4e0b")); slabOn(g, 3, 4, BW - 6, BH - 7, 9, () => "#7d4e0b"); slabOn(g, 4, 5, BW - 8, BH - 9, 8, () => "#1a0509");
+    // side of the key, then its top
+    slabOn(g, 6, y + 5, BW - 12, BH - 12 - y + 1, 7, (v) => (v > .9 ? "#3d0614" : "#650a22"));
+    slabOn(g, 6, y, BW - 12, 29, 7, (v) => (busy ? (v < .05 ? "#d8485a" : v < .5 ? "#a3182f" : v < .9 ? "#8a1129" : "#6b0c20") : v < .05 ? "#ffc2ba" : v < .13 ? "#ff8a80" : v < .5 ? (lit ? "#fa5560" : "#ea3f4d") : v < .9 ? (lit ? "#e63c4c" : "#cf2a40") : "#a3182f"));
+    if (!busy) { box(g, 13, y + 3, 9, 1, "#fff"); box(g, 11, y + 4, 4, 1, "#fff"); }
+    if (sweep > 0) for (let j = 1; j < 28; j++) for (const [o, w] of [[0, 9], [13, 3]]) { const l = Math.max(9, sweep + o - (j >> 1)), r = Math.min(BW - 9, sweep + o - (j >> 1) + w); if (r > l) box(g, l, y + j, r - l, 1, "rgba(255,255,255,.22)"); }
+    let x = Math.round((BW - wide(label) * 2) / 2); const x0 = x, x1 = x + wide(label) * 2, ty = y + 8;
+    for (const ch of label) { text(g, ch, x + 1, ty + 2, "#4a0716", 2); text(g, ch, x + 1, ty + 1, "#4a0716", 2); text(g, ch, x, ty, busy ? "#e8a07a" : "#fff3c9", 2); if (!busy) { g.save(); g.beginPath(); g.rect(x, ty + 8, 12, 6); g.clip(); text(g, ch, x, ty, "#ffd45e", 2); g.restore(); } x += ch === " " ? 8 : 12; }
+    // small arrows, the same ones as beside the reels
+    const push = !busy && !reduce && tick >> 2 & 1 ? 1 : 0; for (let i = 0; i < 4; i++) { box(g, x0 - 11 + i + push, ty + 3 + i, 1, 8 - i * 2, busy ? "#c9704e" : "#ffe27a"); box(g, x1 + 10 - i - push, ty + 3 + i, 1, 8 - i * 2, busy ? "#c9704e" : "#ffe27a"); }
+  };
+  const hold = (v) => { held = v; paintStill(); };
+  btn.addEventListener("pointerdown", () => hold(true)); for (const e of ["pointerup", "pointercancel", "blur"]) btn.addEventListener(e, () => hold(false));
+  btn.addEventListener("pointerenter", (e) => { over = e.pointerType === "mouse"; paintStill(); }); btn.addEventListener("pointerleave", () => { over = false; hold(false); });
+  btn.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") hold(true); }); btn.addEventListener("keyup", () => hold(false));
+
   // ---- drawing ----
   function paint(dt) {
-    paintSign();
+    paintSign(); paintBtn();
     ctx.setTransform(2, 0, 0, 2, 0, TOP * 2); ctx.clearRect(0, -TOP, W, H);
     const sx = shake ? Math.round((Math.random() - .5) * shake * 2) : 0, sy = shake ? Math.round((Math.random() - .5) * shake) : 0; ctx.translate(sx, sy);
     // reels
@@ -243,6 +269,7 @@
       for (let y = 0; y < WH; y++) { const a = Math.abs((y + .5) / WH * 2 - 1) ** 3 * .72; if (a > .02) box(ctx, x, WY + y, WW, 1, `rgba(40,20,10,${a.toFixed(2)})`); }
       ctx.restore();
     });
+    if (!busy && !reduce && T % 5.2 > 1.4 && T % 5.2 < 2.6) { const gx = 20 + (T % 5.2 - 1.4) / 1.2 * 190; for (const x of WX) for (let y = 0; y < WH; y++) for (const [o, w] of [[0, 7], [10, 2]]) { const l = Math.max(x, Math.round(gx + o - y * .5)), r = Math.min(x + WW, Math.round(gx + o - y * .5) + w); if (r > l) box(ctx, l, WY + y, r - l, 1, "rgba(255,255,255,.32)"); } }
     if (card && !card.held) paper(136, WY + 7, card.s, true);
     ctx.drawImage(cab, 0, 0);
     // bulbs run around the sign, and all flash on a win
@@ -251,7 +278,8 @@
     const s = say(LED[led]).toUpperCase(), w = s.length * 6 - 1; if (led !== "win" || (T * 5 | 0) % 3) text(ctx, s, 110 - (w >> 1), 65, led === "win" ? "#7dff8a" : "#ffb52e");
     const rule = say("THREE ALIKE = HIRED"); text(ctx, rule, 110 - ((rule.length * 6 - 1) >> 1), 156, "#ffd98a");
     // lever
-    const a = -1.15 + lever * 2, lx = 199 + Math.cos(a) * 13, ly = 115 + Math.sin(a) * 44; for (let i = 0; i <= 44; i++) { const u = i / 44, x = Math.round(196 + (lx - 196) * u), y = Math.round(115 + (ly - 115) * u); box(ctx, x, y, 1, 1, "#ffffff"); box(ctx, x + 1, y, 2, 1, "#b7bfd0"); box(ctx, x + 3, y, 1, 1, "#69718a"); }
+    const tease = busy || reduce ? 0 : Math.max(0, Math.sin((T % 5.2) * 7)) * (T % 5.2 < .9 ? .13 : 0);
+    const a = -1.15 + (lever + tease) * 2, lx = 199 + Math.cos(a) * 13, ly = 115 + Math.sin(a) * 44; for (let i = 0; i <= 44; i++) { const u = i / 44, x = Math.round(196 + (lx - 196) * u), y = Math.round(115 + (ly - 115) * u); box(ctx, x, y, 1, 1, "#ffffff"); box(ctx, x + 1, y, 2, 1, "#b7bfd0"); box(ctx, x + 3, y, 1, 1, "#69718a"); }
     for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (x * x + y * y <= 52) { const l = -x - y; box(ctx, Math.round(lx) + 1 + x, Math.round(ly) + y, 1, 1, l > 6 ? "#ffb3ae" : l > 1 ? "#ff5a55" : l > -6 ? "#dc2436" : "#8e0e22"); }
     if (dark) { ctx.globalCompositeOperation = "source-atop"; box(ctx, -9, -TOP - 9, W + 18, H + 18, `rgba(0,0,0,${dark * .94})`); ctx.globalCompositeOperation = "source-over"; if (eyes) { const x = Math.round(150 + Math.sin(T * 5) * 5); box(ctx, x, LEDGE - 21, 4, 4, "#fff"); box(ctx, x + 12, LEDGE - 21, 4, 4, "#fff"); } }
     if (shelf) { const w = Math.round((W - 196) * shelf); [["#ffffff", 1], ["#dfe4ee", 1], ["#aab2c4", 3], ["#4b5268", 1]].reduce((y, [col, h]) => { box(ctx, 196, y, w, h, col); return y + h; }, LEDGE); for (let i = 0; i < w - 6; i++) box(ctx, 196 + i, LEDGE + 5 + Math.round(26 * (1 - i / (W - 203))), 2, 3, i % 2 ? "#69718a" : "#7d86a0"); }

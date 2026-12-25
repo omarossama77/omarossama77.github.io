@@ -444,18 +444,21 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .tl li::before{content:"";position:absolute;left:-25px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#3a3a3c;border:2px solid #000}
 .tl li.now::before{background:var(--green)}
 /* slot machine */
-.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t m" "c m";grid-template-rows:1.7fr 1fr;column-gap:clamp(24px,5vw,72px)}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t m" "c m";grid-template-rows:1.85fr 1fr;column-gap:clamp(24px,5vw,72px)}
 .slot-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .slot-t{grid-area:t;position:relative;min-width:0;align-self:end}
 .slot-sign{display:block;width:min(560px,100%);height:auto;aspect-ratio:280/122}
 .slot-cv{grid-area:m;width:480px;height:412px;image-rendering:pixelated;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.slot-c{grid-area:c;position:relative;margin-top:28px}
-#slot-go[aria-disabled]{opacity:.5;cursor:default}
+.slot-c{grid-area:c;width:min(560px,100%);margin-top:26px;text-align:center}
+#slot-go{position:relative;width:70%;padding:0;border:0;background:none;border-radius:22px;cursor:pointer;vertical-align:top;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#slot-go canvas{display:block;width:100%;height:auto;aspect-ratio:196/46;image-rendering:pixelated}
+#slot-go:focus-visible{outline:3px solid #ffd45e;outline-offset:4px}
+#slot-go[aria-disabled]{cursor:default}
 @media (max-width:1000px){
   .slot{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "m" "c";grid-template-rows:none;justify-items:center;text-align:center}
   .slot-t{width:100%}.slot-sign{margin-inline:auto}
   .slot-cv{width:min(480px,100%);height:auto;aspect-ratio:240/206}
-  .slot-c{margin-top:26px}
+  .slot-c{margin-top:22px}#slot-go{width:min(392px,78%)}
 }
 /* waving pixel flags: 16 frames of 46 x 48, one place per row */
 .flag{flex:none;width:46px;height:48px;background:url(assets/flags.png?v=1) 0 calc(var(--r)*-48px)/736px 240px no-repeat;animation:flag 1.7s steps(16) calc(var(--r)*-.37s) infinite}
@@ -906,7 +909,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
       </div>
       <canvas class="slot-cv" width="240" height="206" aria-hidden="true"></canvas>
       <div class="slot-c">
-        <button class="btn btn-blue" id="slot-go" type="button">Pull the lever</button>
+        <button id="slot-go" type="button"><span class="slot-h">Pull the lever</span><canvas width="392" height="92" aria-hidden="true"></canvas></button>
         <p class="slot-h" id="slot-msg" role="status"></p>
       </div>
     </div>
@@ -2016,6 +2019,6 @@ document.getElementById("year").textContent = new Date().getFullYear();
 </script>
 <script src="assets/club.js?v=5"></script>
 <script src="assets/climber.js?v=3"></script>
-<script src="assets/slot.js?v=4"></script>
+<script src="assets/slot.js?v=5"></script>
 
 </body></html>
