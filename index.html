@@ -440,14 +440,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .vol-logo{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:1rem;color:#fff;background:#1c1c1e;border:1px solid rgba(255,255,255,.12);overflow:hidden}
 .vol-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
 .tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid rgba(255,255,255,.12);display:grid;gap:16px}
-.tl li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tl li{position:relative;display:flex;align-items:center;gap:16px}
 .tl li::before{content:"";position:absolute;left:-25px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#3a3a3c;border:2px solid #000}
 .tl li.now::before{background:var(--green)}
-/* pixel monuments with waving flags: 16 frames of 144 x 92, one place per row */
-.place{--h:1px;flex:none;width:calc(144*var(--h));height:calc(92*var(--h));background:url(assets/places.png?v=2) 0 calc(var(--r)*-92*var(--h))/calc(2304*var(--h)) calc(460*var(--h)) no-repeat;animation:place 1.7s steps(16) calc(var(--r)*-.37s) infinite}
-@keyframes place{to{background-position-x:calc(-2304*var(--h))}}
-@media (max-width:760px){.place{--h:.75px}}
-@media (prefers-reduced-motion:reduce){.place{animation:none}}
+/* waving pixel flags: 16 frames of 46 x 48, one place per row */
+.flag{flex:none;width:46px;height:48px;background:url(assets/flags.png?v=1) 0 calc(var(--r)*-48px)/736px 240px no-repeat;animation:flag 1.7s steps(16) calc(var(--r)*-.37s) infinite}
+@keyframes flag{to{background-position-x:-736px}}
+@media (prefers-reduced-motion:reduce){.flag{animation:none}}
 .tl b{display:block}.tl span{display:block;color:var(--muted);font-size:.92rem;text-wrap:balance}
 .sheet-art video{width:100%;height:100%;object-fit:cover;display:block}
 </style>
@@ -875,11 +874,11 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
         </div>
         <p class="ab-h">Where I've lived</p>
         <ol class="tl">
-          <li><div><b>Egypt</b><span>Smart Village School, until 2018</span></div><i class="place" style="--r:0" aria-hidden="true"></i></li>
-          <li><div><b>Kuwait, Kuwait City</b><span>The British School of Kuwait, 2018 to 2020</span></div><i class="place" style="--r:1" aria-hidden="true"></i></li>
-          <li><div><b>UAE, Dubai</b><span>Universal American School, 2020 to 2022</span></div><i class="place" style="--r:2" aria-hidden="true"></i></li>
-          <li><div><b>Egypt, Giza</b><span>El Alsson British &amp; American International School, 2022 to 2023</span></div><i class="place" style="--r:3" aria-hidden="true"></i></li>
-          <li class="now"><div><b>Germany, Berlin</b><span>University of Europe for Applied Sciences (UE), since 2025</span></div><i class="place" style="--r:4" aria-hidden="true"></i></li>
+          <li><i class="flag" style="--r:0" aria-hidden="true"></i><div><b>Egypt</b><span>Smart Village School, until 2018</span></div></li>
+          <li><i class="flag" style="--r:1" aria-hidden="true"></i><div><b>Kuwait, Kuwait City</b><span>The British School of Kuwait, 2018 to 2020</span></div></li>
+          <li><i class="flag" style="--r:2" aria-hidden="true"></i><div><b>UAE, Dubai</b><span>Universal American School, 2020 to 2022</span></div></li>
+          <li><i class="flag" style="--r:3" aria-hidden="true"></i><div><b>Egypt, Giza</b><span>El Alsson British &amp; American International School, 2022 to 2023</span></div></li>
+          <li class="now"><i class="flag" style="--r:4" aria-hidden="true"></i><div><b>Germany, Berlin</b><span>University of Europe for Applied Sciences (UE), since 2025</span></div></li>
         </ol>
       </div>
     </div>
