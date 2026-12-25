@@ -590,22 +590,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .clawd.jumper .cl-pack,.clawd.pull .cl-pull{display:block}
 .clawd .cl-pack-b{fill:#3a3a3c}.clawd .cl-pack-t{fill:#8e8e93}
 /* base jumper: the ledge above the games and the one mascot at a time that drops off it */
-#games{position:relative;overflow-x:clip;padding-top:clamp(112px,10vw,128px)}
+#games{position:relative;overflow-x:clip;padding-top:clamp(84px,7vw,96px)}
 /* the ledge starts over the right-hand games and runs off the side of the screen; its top edge is this box's top */
 .base-ledge{position:absolute;right:0;top:66px;width:calc(max(0px,(100% - 1152px)/2) + clamp(150px,15vw,190px));height:36px;pointer-events:none;z-index:2}
 .base-ledge::before{content:"";position:absolute;left:0;right:0;top:-42px;height:78px;background:url(assets/ledge.png?v=3) 0 0/2700px 78px no-repeat;image-rendering:pixelated}
 /* the club door that stands on top of the Dress Code card */
-#games .sec-head{margin-bottom:14px}
-.club{position:relative;height:152px;z-index:3;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-.club canvas{position:absolute;bottom:0;height:152px;image-rendering:pixelated}
+#games .sec-head{margin-bottom:clamp(40px,4.4vw,56px)}
+.club{position:relative;height:114px;z-index:3;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.club canvas{position:absolute;bottom:0;height:114px}
 .club:has(+.apps>.gcard:first-child:hover),.club:has(+.apps>.gcard:first-child:focus-visible){transform:translateY(-12px)}
-.club-btns{position:absolute;left:0;top:0;display:flex;gap:8px;z-index:1}
-.club-btns button{pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:38px;padding:5px 13px 5px 6px;border:0;border-radius:7px;font:italic 800 .92rem/1 var(--font);text-transform:uppercase;color:#17171a;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform:rotate(-2deg);box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .15s,filter .15s,box-shadow .15s}
-.club-btns .cb-slap{background:#e8475a;color:#fff}.club-btns .cb-in{background:#7dff8a;transform:rotate(1.5deg)}
-.club-btns kbd{display:grid;place-items:center;width:26px;height:26px;border-radius:5px;background:#f6f2e8;color:#17171a;font:800 .85rem/1 var(--font)}
-.club-btns button:active{transform:translateY(4px);box-shadow:none}
-@media (hover:hover){.club-btns button:hover{filter:brightness(1.12)}}
-.club-faller{position:absolute;left:0;top:0;width:68px;height:68px;image-rendering:pixelated;pointer-events:none;z-index:14;will-change:transform}
+.club-faller{position:absolute;left:0;top:0;width:51px;height:51px;image-rendering:pixelated;pointer-events:none;z-index:14;will-change:transform}
 .club-faller.down{top:auto;bottom:-18px;z-index:0;will-change:auto}
 .clawd.jumper{pointer-events:none;cursor:default;z-index:14}
 .base-ledge .clawd.jumper{top:auto;bottom:100%;margin-bottom:-1px}
@@ -730,9 +724,8 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
           <button type="button" data-filter="team" aria-pressed="false">Team</button>
         </div>
       </div>
-      <div class="club" role="group" aria-label="Dress Code door">
-        <canvas aria-hidden="true"></canvas>
-        <div class="club-btns"><button type="button" class="cb-slap"><kbd aria-hidden="true">A</kbd><span>Slap</span></button><button type="button" class="cb-in"><kbd aria-hidden="true">D</kbd><span>Let in</span></button></div>
+      <div class="club" aria-hidden="true">
+        <canvas></canvas>
       </div>
       <div class="apps" id="apps"></div>
     </div>
@@ -1581,7 +1574,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (!reduce && "IntersectionObserver" in window) {
     document.documentElement.classList.add("js-rv");
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -24px 0px" });
     document.querySelectorAll(".sec-head,#apps,.cards,.hire-in,.contact,.group").forEach((el) => { el.classList.add("rv"); io.observe(el); });
   }
 })();
@@ -1968,6 +1961,6 @@ try { if (localStorage.getItem("lang") === "de") setLang("de"); } catch (e) {}
 document.getElementById("year").textContent = new Date().getFullYear();
 
 </script>
-<script src="assets/club.js?v=1"></script>
+<script src="assets/club.js?v=2"></script>
 
 </body></html>

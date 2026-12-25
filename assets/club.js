@@ -1,12 +1,11 @@
-// The club door above the Dress Code card: guests queue up, the visitor slaps them or lets them in.
-// Everything is drawn in "art pixels"; one art pixel is two CSS pixels.
+// The club door above the Dress Code card: guests queue up, the bouncer slaps them or lets them in, in random runs.
+// Everything is drawn in "art pixels": PX is their size on the page, K their size in the canvas.
 (function () {
   const root = document.querySelector(".club"), apps = document.getElementById("apps");
   if (!root || !apps || !("IntersectionObserver" in window)) return;
   const cv = root.querySelector("canvas"), ctx = cv.getContext("2d");
-  const bSlap = root.querySelector(".cb-slap"), bIn = root.querySelector(".cb-in");
   const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const PX = 2, H = 76, FLOOR = 72, GAP = 27;
+  const PX = 1.5, K = 3, H = 76, FLOOR = 72, GAP = 27;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const pen = (c, X, Y) => (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X) + x, Math.round(Y) + y, w, h); };
 
@@ -90,6 +89,22 @@
     for (let y = 10; y < 17; y += 2) q(36, y, 1, 1, "#e8e8ee"); for (let y = 11; y < 17; y += 2) q(37, y, 1, 1, "#9a9aa6");
   };
 
+  // the bouncer lit from the right by the club: colour washes over him in bands, with a bright rim on every edge that faces the door
+  const sheet = () => { const c = document.createElement("canvas"); c.width = 96; c.height = 66; return c; };
+  const lit = sheet(), rim = sheet(), OX = 30, OY = 12;
+  const litBouncer = (X, Y, pose, nod, col, k) => {
+    const c = lit.getContext("2d"), m = rim.getContext("2d");
+    c.globalCompositeOperation = m.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.clearRect(0, 0, 96, 66); m.clearRect(0, 0, 96, 66);
+    bouncer(c, OX, OY, pose, nod);
+    m.drawImage(lit, 0, 0); m.globalCompositeOperation = "destination-out"; m.drawImage(lit, -2, 0); m.globalCompositeOperation = "source-in"; m.fillStyle = col; m.fillRect(0, 0, 96, 66);
+    c.globalCompositeOperation = "source-atop"; c.fillStyle = col;
+    [[8, .1], [18, .12], [27, .14], [34, .18], [41, .2]].forEach(([x, a]) => { c.globalAlpha = a * k; c.fillRect(OX + x, 0, 96, 66); });
+    c.globalAlpha = .9 * k; c.drawImage(rim, 0, 0);
+    // the lights catch in his glasses
+    c.fillRect(OX + 20, OY + 8 + nod, 1, 2); c.fillRect(OX + 29, OY + 8 + nod, 1, 2);
+    ctx.drawImage(lit, Math.round(X) - OX, Math.round(Y) - OY);
+  };
+
   // ---------- the door (44 x 56 with its frame) ----------
   const DISCO = ["#ff2d92", "#7a3cff", "#00c2ff", "#ff9f0a"];
   const inside = (x, y, t, k) => {
@@ -117,11 +132,11 @@
   };
 
   // ---------- scene state ----------
-  let W = 180, left = 0, on = false, raf = 0, last = 0, lastTouch = performance.now();
-  let queue = [], act = null, pending = null, door = 0, entering = null, fx = [], lastO = -1;
+  let W = 180, left = 0, on = false, raf = 0, last = 0, rest = 1.2, run = { k: Math.random() < .5 ? "slap" : "in", n: 2 };
+  let queue = [], act = null, door = 0, entering = null, fx = [], lastO = -1;
   const doorX = () => W - 44, bx = () => doorX() - 50, front = () => bx() - 30;
   const pick = () => { let o; do o = Math.floor(Math.random() * OUTFITS.length); while (o === lastO || queue.slice(-3).some((g) => g.o === o)); return (lastO = o); };
-  const size = () => { return Math.min(7, 3 + Math.floor(left / GAP)); };
+  const size = () => 4;
   const layout = () => {
     const card = apps.querySelector(".gcard");
     root.hidden = !card || card.hidden;
@@ -129,14 +144,14 @@
     const cr = card.getBoundingClientRect(), rr = root.getBoundingClientRect();
     if (!cr.width) return;
     W = Math.floor(card.offsetWidth / PX); left = Math.ceil(Math.max(0, rr.left + scrollX) / PX);
-    cv.width = W + left; cv.height = H; cv.style.width = cv.width * PX + "px"; cv.style.left = -left * PX + "px";
+    cv.width = (W + left) * K; cv.height = H * K; cv.style.width = (W + left) * PX + "px"; cv.style.left = -left * PX + "px";
     while (queue.length < size()) queue.push({ o: pick(), x: front() - queue.length * GAP, w: 0 });
     paint(performance.now());
   };
   const bubble = (s, x, y, col, bg) => { const w = textW(s) + 6; x = Math.round(clamp(x - w / 2, -left + 1, W - w)); const r = pen(ctx, x, y); r(1, 0, w - 2, 11, bg); r(0, 1, w, 9, bg); text(ctx, s, x + 3, y + 3, col); };
 
   const paint = (t) => {
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, H); ctx.translate(left, 0);
+    ctx.setTransform(K, 0, 0, K, left * K, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(-left, 0, W + left, H);
     const dx = doorX(), dy = FLOOR - 50, r = pen(ctx, 0, 0);
     // pavement and red carpet
     r(-left, FLOOR, W + left, 4, "#2a2833"); r(-left, FLOOR, W + left, 1, "#4a475a"); r(front() - 6, FLOOR, dx + 42 - front(), 2, "#c4212b"); r(front() - 6, FLOOR, dx + 42 - front(), 1, "#ef4650");
@@ -145,13 +160,13 @@
     if (door > 0) inside(dx, dy, t, door);
     if (entering && entering.in) guest(ctx, entering.x, FLOOR - 17, entering.o, Math.floor(entering.w / 5) % 2);
     leaf(dx, dy, door, t); ctx.restore(); frame(dx, dy, t);
-    if (door > .1) { const c = DISCO[(reduce ? 0 : Math.floor(t / 420)) % 4]; ctx.globalAlpha = .5 * door; r(dx - 14, FLOOR, 50, 2, c); ctx.globalAlpha = .18 * door; for (let i = 0; i < 12; i++) r(dx - 4 - i, FLOOR - 40 + i * 3, 1, 40 - i * 3, c); ctx.globalAlpha = 1; }
+    if (door > .1) { const c = DISCO[(reduce ? 0 : Math.floor(t / 420)) % 4]; ctx.globalAlpha = .5 * door; r(dx - 20, FLOOR, 56, 2, c); ctx.globalAlpha = .28 * door; r(dx - 58, FLOOR, 38, 2, c); ctx.globalAlpha = .09 * door; for (let i = 0; i < 5; i++) r(dx - 14 - i * 11, dy + 4 + i * 5, 14 + i * 11, 46 - i * 5, c); ctx.globalAlpha = 1; }
     // rope post behind the queue, guests, bouncer in front
     for (let i = queue.length - 1; i >= 0; i--) { const g = queue[i], bob = g.moving || reduce ? 0 : Math.sin(t / 380 + g.o * 2) > .5 ? 1 : 0; guest(ctx, g.x, FLOOR - 16 - bob, g.o, g.moving ? Math.floor(g.w / 5) % 2 : -1); }
     if (entering && !entering.in) guest(ctx, entering.x, FLOOR - 16, entering.o, Math.floor(entering.w / 5) % 2);
     const pose = act && act.k === "slap" ? (act.t < .3 ? "wind" : act.t < .62 ? "slap" : "rest") : act && act.k === "in" && act.t < 1 ? "in" : "rest";
     const nod = act && act.k === "in" && act.t < .5 ? (Math.floor(act.t / .12) % 2) : !act && !reduce && t % 2600 > 2200 ? 1 : 0;
-    bouncer(ctx, bx(), FLOOR - 52, pose, nod);
+    litBouncer(bx(), FLOOR - 52, pose, nod, DISCO[(reduce ? 0 : Math.floor(t / 420)) % 4], door);
     fx.forEach((f) => {
       if (f.s) bubble(f.s, f.x, f.y, f.col, f.bg);
       else if (f.note) { const n = pen(ctx, f.x, f.y); n(0, 4, 3, 2, f.col); n(2, 0, 1, 5, f.col); n(3, 0, 2, 2, f.col); }
@@ -166,7 +181,7 @@
     if (reduce) return;
     const e = document.createElement("canvas"); e.width = 34; e.height = 34; e.className = "club-faller"; guest(e.getContext("2d"), 5, 13, g.o, -1, true);
     document.body.appendChild(e);
-    const b = cv.getBoundingClientRect(), S = 68;
+    const b = cv.getBoundingClientRect(), S = 34 * PX;
     let x = b.left + scrollX + (g.x + left - 5) * PX, y = b.top + scrollY + (FLOOR - 29) * PX, vx = -150, vy = -430, a = 0, l = performance.now();
     const va = -(420 + Math.random() * 260);
     const step = (t) => {
@@ -183,14 +198,15 @@
   };
 
   const ready = () => !act && !entering && queue.length && Math.abs(queue[0].x - front()) < 1;
-  const start = (k) => { act = { k, t: 0 }; };
-  const press = (k) => { lastTouch = performance.now(); if (ready()) start(k); else pending = k; if (!raf) run(); };
+  // random runs: two let-ins, three slaps, one let-in, two slaps...
+  const next = () => {
+    if (!run.n) run = { k: run.k === "slap" ? "in" : "slap", n: 1 + Math.floor(Math.random() * 3) };
+    run.n--; act = { k: run.k, t: 0 }; rest = .5 + Math.random() * .9;
+  };
 
   const tick = (t) => {
     const dt = Math.min(.05, (t - last) / 1000); last = t;
-    // the bouncer works on his own until a visitor takes over
-    if (!reduce && !pending && ready() && t - lastTouch > 6500) { lastTouch = t - 2500; start(Math.random() < .5 ? "slap" : "in"); }
-    if (pending && ready()) { start(pending); pending = null; }
+    if (!reduce && ready() && (rest -= dt) <= 0) next();
     if (act) {
       const was = act.t; act.t += dt;
       const hit = (s) => was < s && act.t >= s;
@@ -225,19 +241,10 @@
     paint(t);
     raf = on ? requestAnimationFrame(tick) : 0;
   };
-  const run = () => { last = performance.now(); raf = requestAnimationFrame(tick); };
+  const play = () => { last = performance.now(); raf = requestAnimationFrame(tick); };
 
-  bSlap.addEventListener("click", () => press("slap"));
-  bIn.addEventListener("click", () => press("in"));
-  // A and D work like in the game, but only while the mouse or the focus is on the scene
-  let hover = false; root.addEventListener("pointerenter", () => { hover = true; }); root.addEventListener("pointerleave", () => { hover = false; });
-  document.addEventListener("keydown", (e) => {
-    if (!(hover || root.contains(document.activeElement)) || e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.querySelector("dialog[open]")) return;
-    const k = e.key.toLowerCase(); if (k === "a") press("slap"); else if (k === "d") press("in");
-  });
-  const labels = () => { const de = document.querySelector('.lang [data-lang="de"]').getAttribute("aria-pressed") === "true"; bSlap.lastElementChild.textContent = de ? "Ohrfeige" : "Slap"; bIn.lastElementChild.textContent = de ? "Reinlassen" : "Let in"; };
-  document.addEventListener("click", (e) => { if (e.target.closest(".lang,.seg")) requestAnimationFrame(() => { labels(); layout(); }); });
-  labels(); layout();
+  document.addEventListener("click", (e) => { if (e.target.closest(".lang,.seg")) requestAnimationFrame(layout); });
+  layout();
   new ResizeObserver(layout).observe(apps); addEventListener("resize", layout);
-  new IntersectionObserver((es) => { on = es[es.length - 1].isIntersecting; if (on && !raf) run(); }, { rootMargin: "80px" }).observe(root);
+  new IntersectionObserver((es) => { on = es[es.length - 1].isIntersecting; if (on && !raf) play(); }, { rootMargin: "80px" }).observe(root);
 })();
