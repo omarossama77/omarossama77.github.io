@@ -838,7 +838,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
         <div class="pscreen">
           <div class="pisland"></div>
           <div class="pcap">Screen recording coming soon</div>
-          <video class="pv" data-i="0" src="assets/north-star/demo1.mp4" poster="assets/north-star/demo-poster.jpg" muted playsinline preload="none" aria-hidden="true"></video>
+          <video class="pv" data-i="0" src="assets/north-star/demo1.mp4" poster="assets/north-star/demo-poster.jpg?v=2" muted playsinline preload="none" aria-hidden="true"></video>
           <video class="pv" data-i="1" src="assets/north-star/demo2.mp4" muted playsinline preload="none" aria-hidden="true" style="opacity:0"></video>
           <div class="phome"></div>
         </div>
@@ -851,7 +851,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
             <div class="ls-bar"><i></i><i></i><i></i><b>livesite</b></div>
             <div class="ls-view">
               <img src="assets/livesite/cover.jpg" alt="Livesite: a live 3D container port seen from the sea" loading="lazy">
-              <video id="ls-vid" src="assets/livesite/livesite.mp4" poster="assets/livesite/cover.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+              <video id="ls-vid" src="assets/livesite/livesite.mp4?v=2" poster="assets/livesite/cover.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
             </div>
           </div>
           <div class="pbody">
@@ -1759,22 +1759,6 @@ document.addEventListener("keydown", (e) => {
   }
 })();
 
-// Livesite showreel: plays from the start when you reach it, pauses when you leave
-(function () {
-  const v = document.getElementById("ls-vid");
-  if (!v) return;
-  let interacted = false, visible = false;
-  const clip = autoVid.add(v, "assets/loops/livesite.webp", null, "assets/loops/livesite.mp4"), tryPlay = () => { if (interacted && visible) clip.go(); };
-  ["scroll", "wheel", "touchmove", "keydown"].forEach((ev) => window.addEventListener(ev, () => { if (!interacted) { interacted = true; tryPlay(); } }, { passive: true }));
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((es) => es.forEach((e) => {
-      const now = e.intersectionRatio > 0.6;
-      if (now && !visible) { visible = true; try { v.currentTime = 0; } catch (x) {} tryPlay(); }
-      else if (!now && visible) { visible = false; clip.rest(); }
-    }), { threshold: [0, 0.6, 1] }).observe(v.parentElement);
-  }
-})();
-
 // skill bars fill in when they come into view
 (function () {
   if (!("IntersectionObserver" in window)) return;
@@ -1940,28 +1924,39 @@ function clawdMascot(c, home, gear) {
   if (surfHome) clawdMascot(surfer, surfHome, "surf");
 })();
 
-// the two app recordings: loaded long before you reach them, already playing when you arrive, resting while off screen
+// project videos: loaded long before you reach them, start at the very beginning once they are really on screen, go back to the start after you leave
 function appVideo(box, clips, on, off) {
   if (!("IntersectionObserver" in window)) { clips.forEach((c) => c.ready()); on(); return; }
   new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); clips.forEach((c) => c.ready()); } }, { rootMargin: "300% 0px" }).observe(box);
-  new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) on(); else off(); }, { rootMargin: "20% 0px" }).observe(box);
+  let playing = false, wait = 0;
+  new IntersectionObserver((es) => {
+    const e = es[es.length - 1], seen = e.intersectionRect.height, there = seen >= .75 * Math.min(e.boundingClientRect.height, (e.rootBounds || { height: innerHeight }).height);
+    if (!there) { clearTimeout(wait); wait = 0; }
+    if (there && !playing && !wait) wait = setTimeout(() => { wait = 0; playing = true; on(); }, 200); // not while you only scroll past
+    else if (!e.isIntersecting && playing) { playing = false; off(); }
+  }, { rootMargin: "-90px 0px 0px 0px", threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(box); // 90px: the menu bar
 }
+const toStart = (v) => { try { v.currentTime = 0; } catch (x) {} };
+(function () {
+  const v = document.getElementById("ls-vid"); if (!v) return;
+  const clip = autoVid.add(v, "assets/loops/livesite.webp?v=2", null, "assets/loops/livesite.mp4?v=2"); appVideo(v.parentElement, [clip], clip.go, () => { clip.rest(); toStart(v); });
+})();
 (function () {
   const v = document.querySelector("#alpnst .al-vid"); if (!v) return;
-  const clip = autoVid.add(v, "assets/loops/alpnst.webp"); appVideo(document.getElementById("alpnst"), [clip], clip.go, clip.rest);
+  const clip = autoVid.add(v, "assets/loops/alpnst.webp?v=2"); appVideo(document.getElementById("alpnst"), [clip], clip.go, () => { clip.rest(); toStart(v); });
 })();
 (function () {
   const v = document.querySelector('.pcard[data-open="agent-island"] .ai-vid'); if (!v) return;
-  const clip = autoVid.add(v, "assets/loops/agent-island.webp"); appVideo(v.parentElement, [clip], clip.go, clip.rest);
+  const clip = autoVid.add(v, "assets/loops/agent-island.webp"); appVideo(v.parentElement, [clip], clip.go, () => { clip.rest(); toStart(v); });
 })();
 // North Star plays recording 1, then 2, then starts over
 (function () {
   const ph = document.querySelector(".phone"), vs = ph ? [...ph.querySelectorAll(".pv")] : []; if (vs.length < 2) return;
-  const screen = ph.querySelector(".pscreen"), clips = vs.map((v, i) => autoVid.add(v, i ? "" : "assets/loops/north-star.webp")); let cur = 0, visible = false;
+  const screen = ph.querySelector(".pscreen"), clips = vs.map((v, i) => autoVid.add(v, i ? "" : "assets/loops/north-star.webp?v=2")); let cur = 0, visible = false;
   const show = (i) => { cur = i; vs.forEach((v, k) => { v.style.opacity = k === i ? "1" : "0"; v.style.zIndex = k === i ? "2" : "1"; if (k !== i) clips[k].rest(); }); };
   const play = () => { screen.classList.add("live"); clips[cur].go(); };
   vs.forEach((v, k) => v.addEventListener("ended", () => { const n = (k + 1) % vs.length; try { vs[n].currentTime = 0; } catch (x) {} show(n); if (visible) play(); }));
-  appVideo(ph, clips, () => { if (!visible) { visible = true; play(); } }, () => { visible = false; clips.forEach((c) => c.rest()); });
+  appVideo(ph, clips, () => { if (!visible) { visible = true; play(); } }, () => { visible = false; clips.forEach((c) => c.rest()); vs.forEach(toStart); show(0); });
 })();
 
 // north star: hover slideshow (swap for real recordings later)
