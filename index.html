@@ -297,7 +297,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 #story .sin{max-width:1100px;margin:0 auto;padding:72px 22px 64px;animation:sp .6s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes sp{from{opacity:0;transform:translateY(30px) scale(.97)}}
 .svid{position:relative;aspect-ratio:16/9;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 30px 90px -20px color-mix(in srgb,var(--c) 70%,transparent),0 0 0 1px rgba(255,255,255,.1)}
-.svid video,.svid img{width:100%;height:100%;object-fit:cover;display:block}
+.svid video,.svid img,.svid canvas{width:100%;height:100%;object-fit:cover;display:block}
 .stext{display:grid;gap:14px;margin-top:26px}
 .skind{color:var(--c);font-weight:600;font-size:.9rem}
 #story h2{font-size:clamp(1.9rem,4.5vw,3rem);letter-spacing:-.02em;line-height:1.05}
@@ -384,7 +384,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 .ls-bar i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.ls-bar i:nth-child(2){background:#febc2e}.ls-bar i:nth-child(3){background:#28c840}
 .ls-bar b{margin-left:10px;flex:1;max-width:240px;height:18px;border-radius:9px;background:rgba(255,255,255,.08);font:500 .68rem/18px var(--font);color:var(--muted);text-align:center}
 .ls-view{position:relative;aspect-ratio:16/9;background:#000}
-.ls-view img,.ls-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ls-view img,.ls-view video,.ls-view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #livesite .pbody{padding:22px 28px 26px 6px!important;display:flex;flex-direction:column;gap:10px}
 #livesite h3{font-size:clamp(1.6rem,2.6vw,2.1rem)!important;letter-spacing:-.02em}
 @media(max-width:820px){#livesite .pcard{grid-template-columns:1fr!important}#livesite .pbody{padding:0 22px 24px!important}}
@@ -460,7 +460,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 @media (max-width:1000px){
   .slot{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "m" "c";grid-template-rows:none;justify-items:center;text-align:center}
   .slot-t{width:100%}.slot-sign{margin-inline:auto}
-  .slot-cv{justify-self:center;width:min(528px,110%)}
+  .slot-cv{justify-self:center;width:min(528px,110%);transform:translateX(4.4%)}
   .slot-c{margin-top:22px}#slot-go{width:min(302px,60%)}
 }
 /* phones: sign, machine and button share one screen */
@@ -677,14 +677,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 @media (prefers-reduced-motion:reduce){.ko,.ko::before,.ko::after{animation:none}.ko::before{transform:translate(-14px,0)}.ko::after{transform:translate(14px,0)}}
 /* long info rows: label on top, text below on phones */
 @media (max-width:600px){#sheet .row.long{display:block}#sheet .row.long .row-t,#sheet .row.long .row-v{display:block;text-align:left;max-width:none}#sheet .row.long .row-v{margin-top:4px}}
+/* small status labels: In progress, Every week */
+span.status{font-size:.68rem;line-height:1.35;padding:3px 9px}
 /* Agent Island: the flight around the island */
 .art .ai-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* moving pictures that stand in for a video the phone refused to start */
 .vid-off{display:none!important}
-.pscreen img.vid-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
-.prow img.al-vid{object-fit:cover}
-.gcard .gmedia img.vid-loop{object-fit:contain;opacity:0;filter:none!important;transform:none!important}
-.gcard.on .gmedia img.vid-loop{opacity:1}
+.pscreen .vid-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.prow .al-vid.vid-loop{object-fit:cover}
+.gcard .gmedia .vid-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:none!important;transform:none!important}
+.gcard.on .gmedia .vid-loop{opacity:1}
 .clawd .cl-board{fill:#ffd60a}.clawd .cl-stripe{fill:#ff453a}.clawd .cl-wave{fill:#0a84ff}.clawd .cl-foam{fill:#e8f4ff}
 .clawd.surf .cl-a,.clawd.surf .cl-b{animation:none}
 .clawd.surf .cl-a rect,.clawd.surf .cl-b rect{height:1.6px}
@@ -866,7 +868,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
         <article class="pcard clickable" data-open="agent-island">
           <div class="art">
             <img src="assets/agent-island/island.jpg?v=2" alt="Agent Island: a tropical island with four coloured villages, palm trees, campfires and a pier" width="1280" height="720">
-            <video class="ai-vid keep" data-src="assets/agent-island/tour.mp4" poster="assets/agent-island/island.jpg?v=2" muted loop playsinline preload="none" aria-label="A flight around Agent Island through one day and night"></video>
+            <video class="ai-vid keep" data-src="assets/agent-island/tour.mp4?v=2" poster="assets/agent-island/island.jpg?v=2" muted loop playsinline preload="none" aria-label="A flight around Agent Island through one day and night"></video>
           </div>
           <div class="pbody">
             <span class="status s-dev">In progress</span>
@@ -907,7 +909,7 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
           <div class="sk"><div class="sk-top"><span class="sk-n">Game design and prototyping</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:90%"></i></div></div>
           <div class="sk"><div class="sk-top"><span class="sk-n">Level design</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:85%"></i></div></div>
           <div class="sk"><div class="sk-top"><span class="sk-n">UI and UX design</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:70%"></i></div></div>
-          <div class="sk"><div class="sk-top"><span class="sk-n">Apps and 3D on the web</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:66%"></i></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-n">App development</span><span class="sk-l">Good</span></div><div class="sk-bar"><i style="--v:66%"></i></div></div>
           <p class="sk-h">Tools and Technologies</p>
           <div class="sk sk-t"><span class="skico"><svg class="claude-mark" viewBox="0 0 248 248" role="img" aria-label="Claude logo"><path d="M52.4285 162.873L98.7844 136.879L99.5485 134.602L98.7844 133.334H96.4921L88.7237 132.862L62.2346 132.153L39.3113 131.207L17.0249 130.026L11.4214 128.844L6.2 121.873L6.7094 118.447L11.4214 115.257L18.171 115.847L33.0711 116.911L55.485 118.447L71.6586 119.392L95.728 121.873H99.5485L100.058 120.337L98.7844 119.392L97.7656 118.447L74.5877 102.732L49.4995 86.1905L36.3823 76.62L29.3779 71.7757L25.8121 67.2858L24.2839 57.3608L30.6515 50.2716L39.3113 50.8623L41.4763 51.4531L50.2636 58.1879L68.9842 72.7209L93.4357 90.6804L97.0015 93.6343L98.4374 92.6652L98.6571 91.9801L97.0015 89.2625L83.757 65.2772L69.621 40.8192L63.2534 30.6579L61.5978 24.632C60.9565 22.1032 60.579 20.0111 60.579 17.4246L67.8381 7.49965L71.9133 6.19995L81.7193 7.49965L85.7946 11.0443L91.9074 24.9865L101.714 46.8451L116.996 76.62L121.453 85.4816L123.873 93.6343L124.764 96.1155H126.292V94.6976L127.566 77.9197L129.858 57.3608L132.15 30.8942L132.915 23.4505L136.608 14.4708L143.994 9.62643L149.725 12.344L154.437 19.0788L153.8 23.4505L150.998 41.6463L145.522 70.1215L141.957 89.2625H143.994L146.414 86.7813L156.093 74.0206L172.266 53.698L179.398 45.6635L187.803 36.802L193.152 32.5484H203.34L210.726 43.6549L207.415 55.1159L196.972 68.3492L188.312 79.5739L175.896 96.2095L168.191 109.585L168.882 110.689L170.738 110.53L198.755 104.504L213.91 101.787L231.994 98.7149L240.144 102.496L241.036 106.395L237.852 114.311L218.495 119.037L195.826 123.645L162.07 131.592L161.696 131.893L162.137 132.547L177.36 133.925L183.855 134.279H199.774L229.447 136.524L237.215 141.605L241.8 147.867L241.036 152.711L229.065 158.737L213.019 154.956L175.45 145.977L162.587 142.787H160.805V143.85L171.502 154.366L191.242 172.089L215.82 195.011L217.094 200.682L213.91 205.172L210.599 204.699L188.949 188.394L180.544 181.069L161.696 165.118H160.422V166.772L164.752 173.152L187.803 207.771L188.949 218.405L187.294 221.832L181.308 223.959L174.813 222.777L161.187 203.754L147.305 182.486L136.098 163.345L134.745 164.2L128.075 235.42L125.019 239.082L117.887 241.8L111.902 237.31L108.718 229.984L111.902 215.452L115.722 196.547L118.779 181.541L121.58 162.873L123.291 156.636L123.14 156.219L121.773 156.449L107.699 175.752L86.304 204.699L69.3663 222.777L65.291 224.431L58.2867 220.768L58.9235 214.27L62.8713 208.48L86.304 178.705L100.44 160.155L109.551 149.507L109.462 147.967L108.959 147.924L46.6977 188.512L35.6182 189.93L30.7788 185.44L31.4156 178.115L33.7079 175.752L52.4285 162.873Z"/></svg></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Claude Code</span><span class="clawd-track"><span class="clawd" aria-hidden="true"><span class="clawd-in"><svg viewBox="0 0 12 8" shape-rendering="crispEdges"><g class="cl-chute"><path class="cl-str" d="M-2.6 -9L2.6 0M6 -11V0M14.6 -9L9.4 0"/><path class="cl-can" d="M-3.4 -9Q6 -22 15.4 -9Z"/><path class="cl-can2" d="M2.8 -9Q6 -20.5 9.2 -9Z"/></g><g class="cl-jet"><rect class="cl-tank" x="-1.3" y="1" width="1.3" height="4.6"/><rect class="cl-tank" x="12" y="1" width="1.3" height="4.6"/><g class="cl-flame"><path d="M-1.3 5.6h1.3l-.65 4.4z"/><path d="M12 5.6h1.3l-.65 4.4z"/></g><g class="cl-flame cl-flame2"><path d="M-1 5.6h.7l-.35 2.4z"/><path d="M12.3 5.6h.7l-.35 2.4z"/></g></g><g class="cl-a"><rect x="2" y="6" width="1" height="2"/><rect x="7" y="6" width="1" height="2"/></g><g class="cl-b"><rect x="4" y="6" width="1" height="2"/><rect class="cl-sh" x="9" y="6" width="1" height="2"/></g><rect x="2" y="0" width="8" height="6"/><rect x="0" y="2" width="12" height="2"/><rect class="cl-sh" x="9" y="0" width="1" height="6"/><rect class="cl-sh" x="11" y="2" width="1" height="2"/><g class="cl-eyes"><rect x="2.5" y="1" width="1" height="1"/><rect x="7.5" y="1" width="1" height="1"/></g><g class="cl-surf"><path class="cl-wave" d="M9.5 8.7V8H10.5V7H11.5V6H12.5V5H14.5V5.5H15.5V6.5H16V8.7Z"/><path class="cl-foam" d="M12.5 5H14.5V5.5H13.5V6H12.5ZM11.5 6H12V6.6H11.5ZM15 6.5H15.5V7H15Z"/><path class="cl-board" d="M-3.4 7.3H-2.6V7.6H13V8H14V8.4H13V8.8H-1.6V8.4H-2.6V8H-3.4Z"/><path class="cl-stripe" d="M-1.6 8.1H13V8.4H-1.6Z"/></g><g class="cl-ice"><path class="cl-boot" d="M2 6.85h1.15v.9H2zM4 6.85h1.1v.9H4zM7 6.85h1.1v.9H7zM9 6.85h1v.9H9z"/><path class="cl-blade" d="M1 7.3h.5v.4h4.1v.6H1.5v-.4H1zM6 7.3h.5v.4h4v.6H6.5v-.4H6z"/><g class="cl-hat"><path class="cl-hat-d" d="M1.5 .95V-1H2V-1.5H2.5V-2H3.5V-2.5H4V-3H4.5V-3.5H5.5V-4H8V-5H8.5V-5.5H9V-6H9.5V-5.5H11V-5H11.5V-3H11V-2.5H10.5V1.4H10V.4H6.5V0H2.5V.95Z"/><path class="cl-hat-l" d="M3.15 -2H4.7V-.5H3.15ZM5.15 -2H7.6V-1H7V-.5H5.15ZM7.6 -1.5H9V0H7.6ZM2 -.95H2.5V0H2ZM9.6 -.95H10V-.1H9.6ZM4.6 -3.1H5.6V-3.6H6.5V-2.5H4.6ZM7 -3H8.5V-2H7ZM8.5 -5.1H9V-5.6H9.6V-4.1H8.5ZM10 -5H10.5V-4.5H10Z"/></g></g></svg></span></span></span><span class="sk-l">Expert</span></div><div class="sk-bar"><i style="--v:95%"></i></div></div></div>
           <div class="sk sk-t"><span class="skico" data-logo="cube"><img src="assets/logos/unity.png" alt="Unity logo" width="160" height="160"></span><div class="sk-main"><div class="sk-top"><span class="sk-n">Unity</span><span class="sk-l">Strong</span></div><div class="sk-bar"><i style="--v:85%"></i></div></div></div>
@@ -1241,7 +1243,7 @@ const T = {
  "Unity and C#": "Unity und C#",
  "Level design": "Leveldesign",
  "UI and UX design": "UI- und UX-Design",
- "Apps and 3D on the web": "Apps und 3D im Web",
+ "App development": "App-Entwicklung",
  "3D in Maya: rigging and animation": "3D in Maya: Rigging und Animation",
  "Strong": "Stark",
  "Expert": "Experte",
@@ -1395,10 +1397,19 @@ const list = document.getElementById("apps");
 // ---- videos that start by themselves. Some phones refuse that (iPhone in Low Power Mode): then a short moving picture takes over ----
 const autoVid = (() => {
   const all = new Set(); let denied = false;
-  const show = (s) => { if (s.done || !s.ok || !s.want || !s.no || !s.v.paused) return; s.done = true; s.v.after(s.img); s.v.classList.add("vid-off"); if (s.on) s.on(); };
-  const back = (s) => { s.no = denied = false; if (s.done) { s.done = false; s.img.remove(); s.v.classList.remove("vid-off"); } if (s.on && s.want) s.on(); }; // the real video runs after all
-  const load = (s) => {
-    if (!s.loop) return; if (s.img) return show(s);
+  const show = (s) => { if (s.done || !s.ok || !s.want || !s.no || !s.v.paused) return; s.done = true; s.v.after(s.img); s.v.classList.add("vid-off"); if (s.film) s.film.play(); if (s.on) s.on(); };
+  const back = (s) => { s.no = denied = false; if (s.film) s.film.stop(); if (s.done) { s.done = false; s.img.remove(); s.v.classList.remove("vid-off"); } if (s.on && s.want) s.on(); }; // the real video runs after all
+  // first choice: draw the original video on a canvas, in full quality. If the phone is too old for that: a small moving picture
+  const load = async (s) => {
+    if (s.img) return show(s); if (!s.loop) return;
+    const c = s.img = document.createElement("canvas"); c.className = (s.v.className + " vid-loop").trim(); c.setAttribute("role", "img"); c.setAttribute("aria-label", s.v.getAttribute("aria-label") || "");
+    try {
+      const { canPlay, clipPlayer } = await import("./assets/clip-player.js?v=1"); if (!canPlay()) throw 0;
+      s.film = await clipPlayer(s.file || s.v.dataset.src || s.v.getAttribute("src"), c); s.film.play(); await s.film.firstFrame;
+      s.ok = true; if (s.want && s.no && s.v.paused) show(s); else s.film.stop();
+    } catch (e) { s.film = null; s.img = null; if (s.done) { s.done = false; c.remove(); } picture(s); }
+  };
+  const picture = (s) => {
     const m = s.img = new Image(); m.className = (s.v.className + " vid-loop").trim(); m.alt = s.v.getAttribute("aria-label") || "";
     m.onload = () => { s.ok = true; show(s); }; m.onerror = () => { s.img = null; }; m.src = s.loop;
   };
@@ -1408,18 +1419,18 @@ const autoVid = (() => {
     src(s); s.v.muted = true; const p = s.v.play();
     if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") { denied = s.no = true; load(s); } });
   };
-  const again = (touched) => all.forEach((s) => { if (!s.v.isConnected) all.delete(s); else ask(s, touched); });
+  const again = (touched) => all.forEach((s) => { if (!s.v.isConnected) { if (s.film) s.film.stop(); all.delete(s); } else ask(s, touched); });
   ["touchend", "click"].forEach((ev) => window.addEventListener(ev, () => again(true), { passive: true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) again(); });
   setInterval(() => { if (!document.hidden) again(); }, 700); // whatever stopped it, it gets another chance
   return {
     no(e) { if (e && e.name === "NotAllowedError") denied = true; },
-    add(v, loop, on) {
-      const s = { v, loop, on, want: false, no: false, ok: false, done: false, img: null }; all.add(s);
+    add(v, loop, on, file) {
+      const s = { v, loop, on, file, film: null, want: false, no: false, ok: false, done: false, img: null }; all.add(s);
       v.addEventListener("playing", () => back(s)); v.addEventListener("canplay", () => ask(s));
       return {
-        go() { s.want = true; if (s.done && s.on) s.on(); ask(s, navigator.userActivation && navigator.userActivation.isActive); },
-        rest() { s.want = false; if (!v.paused) v.pause(); },
+        go() { s.want = true; if (s.done) { if (s.film) s.film.play(); if (s.on) s.on(); } ask(s, navigator.userActivation && navigator.userActivation.isActive); },
+        rest() { s.want = false; if (s.film) s.film.stop(); if (!v.paused) v.pause(); },
         ready() { if (denied && loop) return load(s); src(s); if (v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) { try { v.load(); } catch (x) {} } } },
       };
     },
@@ -1618,8 +1629,9 @@ function openSheet(id) {
   const artCopy = src.cloneNode(true);
   artCopy.querySelectorAll(".ns-extra,.gchip,video:not(.keep),.ls-bar").forEach((x) => x.remove());
   artCopy.hidden = false;
-  artCopy.querySelectorAll("video.keep").forEach((v) => { v.src = v.dataset.src; const pp = v.play(); if (pp && pp.catch) pp.catch(() => {}); });
+  artCopy.querySelectorAll(".vid-loop").forEach((x) => x.remove());
   sheetBody.querySelector(".sheet-art").appendChild(artCopy);
+  artCopy.querySelectorAll("video.keep").forEach((v) => { v.classList.remove("vid-off"); v.src = v.dataset.src; autoVid.add(v, v.classList.contains("ai-vid") ? "assets/loops/agent-island.webp" : "").go(); });
   document.documentElement.style.overflow = "hidden";
   sheet.showModal();
   sheet.scrollTop = 0;
@@ -1752,14 +1764,14 @@ document.addEventListener("keydown", (e) => {
   const v = document.getElementById("ls-vid");
   if (!v) return;
   let interacted = false, visible = false;
-  const clip = autoVid.add(v, "assets/loops/livesite.webp"), tryPlay = () => { if (interacted && visible) clip.go(); };
+  const clip = autoVid.add(v, "assets/loops/livesite.webp", null, "assets/loops/livesite.mp4"), tryPlay = () => { if (interacted && visible) clip.go(); };
   ["scroll", "wheel", "touchmove", "keydown"].forEach((ev) => window.addEventListener(ev, () => { if (!interacted) { interacted = true; tryPlay(); } }, { passive: true }));
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((es) => es.forEach((e) => {
       const now = e.intersectionRatio > 0.6;
       if (now && !visible) { visible = true; try { v.currentTime = 0; } catch (x) {} tryPlay(); }
       else if (!now && visible) { visible = false; clip.rest(); }
-    }), { threshold: [0, 0.6, 1] }).observe(v);
+    }), { threshold: [0, 0.6, 1] }).observe(v.parentElement);
   }
 })();
 
