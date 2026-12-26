@@ -9,7 +9,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const pen = (c, X, Y) => (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X) + x, Math.round(Y) + y, w, h); };
 
-  const FONT = { A: "010101111101101", B: "110101110101110", C: "011100100100011", E: "111100110100111", H: "101101111101101", I: "111010010010111", K: "101101110101101", L: "100100100100111", N: "10011101101110011001", O: "010101101101010", P: "110101110100100", S: "011100010001110", T: "111010010010010", U: "101101101101111", "!": "111", ".": "00001", " ": "0000000000" };
+  const FONT = { A: "010101111101101", B: "110101110101110", C: "011100100100011", E: "111100110100111", H: "101101111101101", I: "111010010010111", K: "101101110101101", L: "100100100100111", M: "1000111011101011000110001", N: "10011101101110011001", O: "010101101101010", P: "110101110100100", R: "110101110101101", S: "011100010001110", T: "111010010010010", U: "101101101101111", Y: "101101010010010", "-": "000000111000000", "!": "111", ".": "00001", " ": "0000000000" };
   FONT["!"] = "11101";
   const textW = (s) => [...s].reduce((n, ch) => n + FONT[ch].length / 5 + 1, -1);
   const text = (c, s, x, y, col) => { c.fillStyle = col; for (const ch of s) { const g = FONT[ch], n = g.length / 5; for (let i = 0; i < g.length; i++) if (g[i] === "1") c.fillRect(x + i % n, y + (i / n | 0), 1, 1); x += n + 1; } };
@@ -190,6 +190,18 @@
     const el = document.createElement("i"), c = document.createElement("canvas"), g = c.getContext("2d"), [x, up, a] = SEATS[seat]; c.width = c.height = 34; guest(g, 5, 13, o, -1, true); g.clearRect(0, 27, 34, 7); c.style.cssText = "left:0;top:0;width:68px;height:68px";
     el.className = "ko" + (land ? " land" : ""); el.style.cssText = "left:" + (94 + x) + "px;bottom:" + (up - 14) + "px;z-index:" + (3 - up / 30) + ";--a:" + a + "deg;--s:" + (22 - TALL[o] * 2) + "px;--w:" + -seat * .7 + "s"; el.appendChild(c); seats.appendChild(el); pile.push({ el, seat }); if (land) setTimeout(() => el.classList.remove("land"), 360);
   };
+  // the contact icons: hover one and a guest pops up behind the box, holding its name on a sign
+  { const box = document.querySelector(".contact"), peek = document.createElement("div"), c = document.createElement("canvas"); peek.className = "peek"; peek.setAttribute("aria-hidden", "true"); peek.appendChild(c); let at = null;
+    const place = () => { if (at) peek.style.left = at.getBoundingClientRect().left + at.offsetWidth / 2 - box.getBoundingClientRect().left + "px"; };
+    const up = (a, o) => {
+      const s = a.querySelector(".tip").textContent.toUpperCase().replace(/[^A-Z.! -]/g, ""), w = Math.max(38, textW(s) + 10) & ~1, g = c.getContext("2d"), X = (w >> 1) - 12, Y = 20, [l, d] = o === 9 ? ["#2563eb", "#1b49b4"] : ["#f3f1f7", "#d2cde0"];
+      c.width = w; c.height = 31; c.style.width = peek.style.width = w * 2 + "px"; c.style.height = "62px"; const r = pen(g, 0, 0);
+      guest(g, X, Y, o, 0); r(X, 13, 3, 12, d); r(X + 21, 13, 3, 12, l); r(X, 10, 3, 4, "#c57b5d"); r(X + 21, 10, 3, 4, "#c57b5d");
+      r(1, 0, w - 2, 13, "#8a5a12"); r(0, 1, w, 11, "#8a5a12"); r(1, 0, w - 2, 1, "#ffe08a"); r(1, 1, w - 2, 11, "#e0a630"); r(2, 2, w - 4, 9, "#1d0a14"); text(g, s, (w - textW(s)) >> 1, 4, "#ffc94d"); r(X, 11, 3, 2, "#c57b5d"); r(X + 21, 11, 3, 2, "#c57b5d");
+      at = a; place(); peek.classList.add("up");
+    };
+    const down = () => peek.classList.remove("up");
+    if (box) { box.appendChild(peek); box.querySelectorAll(".icon-btn").forEach((a, i) => { const o = i ? 8 : 9; a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") up(a, o); }); a.addEventListener("pointerleave", down); a.addEventListener("focus", () => { if (a.matches(":focus-visible")) up(a, o); }); a.addEventListener("blur", down); }); if (window.ResizeObserver) new ResizeObserver(place).observe(box); } }
   [4, 7, 8, 0, 6].forEach((o, i) => sit(o, ORDER[i])); // a few who came too early
   const launch = (g) => {
     if (reduce) return;
