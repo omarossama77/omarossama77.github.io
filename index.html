@@ -675,6 +675,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur
 @keyframes ko-star{0%{transform:translate(-20px,0) scale(.8)}25%{transform:translate(0,5px) scale(1)}50%{transform:translate(20px,0) scale(.8);opacity:1}51%{opacity:.25}75%{transform:translate(0,-5px) scale(.5);opacity:.25}99%{opacity:.25}100%{transform:translate(-20px,0) scale(.8);opacity:1}}
 @keyframes ko-land{0%{transform:translateY(-14px) rotate(var(--a)) scale(.95,1.1)}60%{transform:rotate(var(--a)) scale(1.15,.8)}100%{transform:rotate(var(--a))}}
 @media (prefers-reduced-motion:reduce){.ko,.ko::before,.ko::after{animation:none}.ko::before{transform:translate(-14px,0)}.ko::after{transform:translate(14px,0)}}
+/* long info rows: label on top, text below on phones */
+@media (max-width:600px){#sheet .row.long{display:block}#sheet .row.long .row-t,#sheet .row.long .row-v{display:block;text-align:left;max-width:none}#sheet .row.long .row-v{margin-top:4px}}
+/* Agent Island: the flight around the island */
+.art .ai-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* moving pictures that stand in for a video the phone refused to start */
 .vid-off{display:none!important}
 .pscreen img.vid-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
@@ -861,14 +865,15 @@ video:not([controls])::-webkit-media-controls,video:not([controls])::-webkit-med
 
         <article class="pcard clickable" data-open="agent-island">
           <div class="art">
-            <img src="assets/agent-island/island.jpg" alt="Screenshot of Agent Island: a tropical island with villages, palm trees and a volcano" width="1280" height="764">
+            <img src="assets/agent-island/island.jpg?v=2" alt="Agent Island: a tropical island with four coloured villages, palm trees, campfires and a pier" width="1280" height="720">
+            <video class="ai-vid keep" data-src="assets/agent-island/tour.mp4" poster="assets/agent-island/island.jpg?v=2" muted loop playsinline preload="none" aria-label="A flight around Agent Island through one day and night"></video>
           </div>
           <div class="pbody">
             <span class="status s-dev">In progress</span>
             <h3>Agent Island</h3>
-            <p>A 3D island where my AI helpers live as characters I can talk to. Each team gets its own village and manager, and a volcano erupts when something goes wrong. I plan to release it as open source.</p>
-            <ul class="tags"><li>3D</li><li>Game-style interface</li><li>Open source (planned)</li></ul>
-            <button class="more" type="button" data-open="agent-island">See the concept</button>
+            <p>A 3D island where my AI helpers live as characters. Four villages, one per team: games, university, personal and my airline project. I click someone, tell them what I need, and they really do the work. I plan to release it as open source.</p>
+            <ul class="tags"><li>Three.js</li><li>Claude Code</li><li>Game-style interface</li></ul>
+            <button class="more" type="button" data-open="agent-island">See how it works</button>
           </div>
         </article>
 
@@ -1131,7 +1136,8 @@ const T = {
  "Maps": "Karten",
  "3D landmarks": "3D-Wahrzeichen",
  "See the concept": "Konzept ansehen",
- "A 3D island where my AI helpers live as characters I can talk to. Each team gets its own village and manager, and a volcano erupts when something goes wrong. I plan to release it as open source.": "Eine 3D-Insel, auf der meine KI-Helfer als Figuren leben, mit denen ich reden kann. Jedes Team bekommt ein eigenes Dorf und einen Manager, und ein Vulkan bricht aus, wenn etwas schiefgeht. Ich plane, es als Open Source zu veröffentlichen.",
+ "A 3D island where my AI helpers live as characters. Four villages, one per team: games, university, personal and my airline project. I click someone, tell them what I need, and they really do the work. I plan to release it as open source.": "Eine 3D-Insel, auf der meine KI-Helfer als Figuren leben. Vier Dörfer, eins pro Team: Spiele, Uni, Persönliches und mein Airline-Projekt. Ich klicke jemanden an, sage, was ich brauche, und die Arbeit wird wirklich erledigt. Ich plane, es als Open Source zu veröffentlichen.",
+ "See how it works": "So funktioniert es",
  "3D": "3D",
  "Game-style interface": "Spiel-Oberfläche",
  "Open source (planned)": "Open Source (geplant)",
@@ -1332,24 +1338,31 @@ const T = {
  "The trampoline party show.": "Die Trampolin-Partyshow.",
  "A strategy game.": "Ein Strategiespiel.",
  "A boomer shooter where your guns are art.": "Ein Boomer-Shooter, in dem deine Waffen Kunst sind.",
- "A 3D island where my AI helpers live as characters I can talk to. Each team of helpers gets its own village and a manager, so I can see who is working on what at a glance.": "Eine 3D-Insel, auf der meine KI-Helfer als Figuren leben, mit denen ich reden kann. Jedes Helfer-Team bekommt ein eigenes Dorf und einen Manager, so sehe ich auf einen Blick, wer woran arbeitet.",
+ "I use AI helpers for a lot of things, and a list of chat windows is boring. So I built them an island. 17 helpers live in four villages, each with a manager, and I run the place from the middle.": "Ich nutze KI-Helfer für vieles, und eine Liste von Chatfenstern ist langweilig. Also habe ich ihnen eine Insel gebaut. 17 Helfer leben in vier Dörfern, jedes mit Manager, und ich leite alles von der Mitte aus.",
+ "Talk to anyone": "Mit jedem reden",
+ "Click a character and type. They answer through Claude Code, working in my real project folders, so they can read and make actual files": "Figur anklicken und schreiben. Sie antworten über Claude Code direkt in meinen echten Projektordnern und können dort Dateien lesen und erstellen",
+ "The Prompter": "Der Prompter",
+ "I type something messy. He rewrites it clearly, picks the right team and hands it over": "Ich tippe etwas Chaotisches. Er formuliert es klar, wählt das richtige Team und gibt es weiter",
+ "Managers": "Manager",
+ "Each village has one. They split the work between their helpers and bring me one answer": "Jedes Dorf hat einen. Sie verteilen die Arbeit an ihre Helfer und bringen mir eine Antwort",
  "Live view": "Live-Ansicht",
- "See my running AI coding sessions as characters on the island": "Meine laufenden KI-Coding-Sitzungen als Figuren auf der Insel sehen",
- "Agent editor": "Agent-Editor",
- "Change a helper from inside the game": "Einen Helfer direkt im Spiel ändern",
- "Volcano": "Vulkan",
- "Erupts when something goes wrong": "Bricht aus, wenn etwas schiefgeht",
+ "When Claude Code is working in a team's folder, that village shows what it's working on": "Wenn Claude Code im Ordner eines Teams arbeitet, zeigt das Dorf, woran gerade gearbeitet wird",
+ "Crew editor": "Crew-Editor",
+ "Rename a helper, give them a new body or colour, or rewrite their instructions inside the game": "Helfer direkt im Spiel umbenennen, ihnen einen neuen Körper oder eine neue Farbe geben oder ihre Anweisungen umschreiben",
+ "The world": "Die Welt",
+ "A small curved planet with a full day and night, six island looks, boats and gulls. The sea and every sound are made in code": "Ein kleiner gewölbter Planet mit Tag und Nacht, sechs Insel-Looks, Booten und Möwen. Das Meer und alle Geräusche entstehen im Code",
+ "Three.js and Vite, with free CC0 models from Kenney": "Three.js und Vite, mit kostenlosen CC0-Modellen von Kenney",
+ "Inspired by": "Inspiriert von",
+ "Bot Crossing by Jarren Rocks": "Bot Crossing von Jarren Rocks",
  "Look": "Look",
- "Bright tropical cartoon, a curved toy-planet world and a chunky game interface": "Heller tropischer Cartoon-Stil, eine gewölbte Spielzeugplanet-Welt und eine kräftige Spiel-Oberfläche",
  "Art": "Grafik",
- "Free CC0 art packs from Kenney and Quaternius": "Kostenlose CC0-Grafikpakete von Kenney und Quaternius",
  "Release": "Veröffentlichung",
  "Open source on GitHub, planned": "Open Source auf GitHub, geplant",
- "At night, with the volcano glowing": "Nachts, mit glühendem Vulkan",
- "Up close with the characters": "Nah bei den Figuren",
- "The agent editor": "Der Agent-Editor",
+ "Up close in the game village": "Ganz nah im Spiele-Dorf",
+ "The crew list": "Die Crew-Liste",
+ "Editing a helper": "Einen Helfer bearbeiten",
+ "Sunset, when the campfires light up": "Sonnenuntergang, wenn die Lagerfeuer leuchten",
  "World settings: look, time of day and light": "Welt-Einstellungen: Look, Tageszeit und Licht",
- "A sunny day on the island": "Ein sonniger Tag auf der Insel",
  "A navigation app that takes the best part of each map app you already know and puts them together, with an Apple Maps look. Berlin is the test city, and it is built for iPhone and Android.": "Eine Navigations-App, die das Beste jeder bekannten Karten-App verbindet, im Apple-Maps-Look. Berlin ist die Teststadt, gebaut für iPhone und Android.",
  "Navigation": "Navigation",
  "A blue route, lane arrows, arrival time and distance": "Blaue Route, Spurpfeile, Ankunftszeit und Entfernung",
@@ -1488,21 +1501,24 @@ if (mail) {
 const details = {
   "agent-island": {
     title: "Agent Island", status: "In progress", cls: "s-dev",
-    intro: "A 3D island where my AI helpers live as characters I can talk to. Each team of helpers gets its own village and a manager, so I can see who is working on what at a glance.",
+    intro: "I use AI helpers for a lot of things, and a list of chat windows is boring. So I built them an island. 17 helpers live in four villages, each with a manager, and I run the place from the middle.",
     features: [
-      ["Live view", "See my running AI coding sessions as characters on the island"],
-      ["Agent editor", "Change a helper from inside the game"],
-      ["Volcano", "Erupts when something goes wrong"],
-      ["Look", "Bright tropical cartoon, a curved toy-planet world and a chunky game interface"],
-      ["Art", "Free CC0 art packs from Kenney and Quaternius"],
+      ["Talk to anyone","Click a character and type. They answer through Claude Code, working in my real project folders, so they can read and make actual files"],
+      ["The Prompter","I type something messy. He rewrites it clearly, picks the right team and hands it over"],
+      ["Managers","Each village has one. They split the work between their helpers and bring me one answer"],
+      ["Live view","When Claude Code is working in a team's folder, that village shows what it's working on"],
+      ["Crew editor","Rename a helper, give them a new body or colour, or rewrite their instructions inside the game"],
+      ["The world","A small curved planet with a full day and night, six island looks, boats and gulls. The sea and every sound are made in code"],
+      ["Built with","Three.js and Vite, with free CC0 models from Kenney"],
+      ["Inspired by","Bot Crossing by Jarren Rocks"],
       ["Release", "Open source on GitHub, planned"],
     ],
     shots: [
-      { src: "assets/agent-island/night.jpg", caption: "At night, with the volcano glowing" },
-      { src: "assets/agent-island/closeup.jpg", caption: "Up close with the characters" },
-      { src: "assets/agent-island/editor.jpg", caption: "The agent editor" },
-      { src: "assets/agent-island/settings.jpg", caption: "World settings: look, time of day and light" },
-      { src: "assets/agent-island/sunny.jpg", caption: "A sunny day on the island" },
+      { src: "assets/agent-island/closeup.jpg?v=2", caption: "Up close in the game village" },
+      { src: "assets/agent-island/crew.jpg?v=2", caption: "The crew list" },
+      { src: "assets/agent-island/editor.jpg?v=2", caption: "Editing a helper" },
+      { src: "assets/agent-island/settings.jpg?v=2", caption: "World settings: look, time of day and light" },
+      { src: "assets/agent-island/night.jpg?v=2", caption: "Sunset, when the campfires light up" },
     ],
   },
   "north-star": {
@@ -1597,7 +1613,7 @@ function openSheet(id) {
       ${wk}
       ${shots}
       ${d.note ? `<p class="sheet-note">${tr(d.note)}</p>` : ""}
-      <div class="group">${d.features.map((f) => `<div class="row"><span class="row-t">${tr(f[0])}</span><span class="row-v">${tr(f[1])}</span></div>`).join("")}</div>
+      <div class="group">${d.features.map((f) => `<div class="row${f[1].length > 60 ? " long" : ""}"><span class="row-t">${tr(f[0])}</span><span class="row-v">${tr(f[1])}</span></div>`).join("")}</div>
     </div>`;
   const artCopy = src.cloneNode(true);
   artCopy.querySelectorAll(".ns-extra,.gchip,video:not(.keep),.ls-bar").forEach((x) => x.remove());
@@ -1921,6 +1937,10 @@ function appVideo(box, clips, on, off) {
 (function () {
   const v = document.querySelector("#alpnst .al-vid"); if (!v) return;
   const clip = autoVid.add(v, "assets/loops/alpnst.webp"); appVideo(document.getElementById("alpnst"), [clip], clip.go, clip.rest);
+})();
+(function () {
+  const v = document.querySelector('.pcard[data-open="agent-island"] .ai-vid'); if (!v) return;
+  const clip = autoVid.add(v, "assets/loops/agent-island.webp"); appVideo(v.parentElement, [clip], clip.go, clip.rest);
 })();
 // North Star plays recording 1, then 2, then starts over
 (function () {
